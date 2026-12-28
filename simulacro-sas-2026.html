@@ -1,0 +1,2759 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EXAMEN SAS 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+  <style>
+    /* --- Variables de Color y Estilos Base --- */
+    :root {
+      --sas-green-dark: #006400;
+      --sas-green-medium: #2E8B57; /* Verde medio SAS */
+      --sas-green-light: #90EE90;
+      --background-light: #eef2f7; /* Fondo azul-grisáceo muy claro */
+      --card-background: #ffffff;
+      --text-dark: #333333;
+      --text-light: #555555;
+      --border-color: #dee2e6;
+      --correct-color: #28a745; /* Verde para correcto */
+      --incorrect-color: #dc3545; /* Rojo para incorrecto */
+      --button-primary-bg: var(--sas-green-dark); /* Botones primarios usan verde SAS */
+      --button-primary-hover: #004d00;
+      --button-secondary-bg: #6c757d; /* Gris para secundario (Continuar) */
+      --button-secondary-hover: #5a6268;
+      --fixed-counter-height: 45px; /* Estimación altura contador */
+      --mobile-fixed-counter-height: 40px;
+    }
+
+    html, body {
+        height: 100%;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background-light);
+      color: var(--text-dark);
+      line-height: 1.6;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      scroll-padding-top: 60px; /* Ajustar para la barra fija */
+    }
+     body.exam-active {
+        padding-top: var(--fixed-counter-height); /* Espacio para la barra fija */
+        justify-content: flex-start; /* Alinear al inicio cuando el examen está activo */
+    }
+
+    /* --- Start Screen Styles --- */
+    #startScreen {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        padding: 30px;
+        text-align: center;
+        background-color: #fff;
+        border-radius: 8px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        margin: 20px auto;
+        max-width: 500px;
+        width: 90%;
+    }
+    #startScreen h2 {
+        color: var(--sas-green-dark);
+        margin-bottom: 25px;
+        font-size: 1.8em;
+    }
+    .start-buttons button {
+        background: var(--button-primary-bg);
+        color: #fff;
+        border: none;
+        padding: 12px 25px;
+        border-radius: 5px;
+        cursor: pointer;
+        margin: 10px 5px;
+        font-size: 1.1em;
+        transition: background-color 0.2s ease;
+        min-width: 200px;
+    }
+    .start-buttons button:hover {
+        background-color: var(--button-primary-hover);
+    }
+     .start-buttons button#resumeButton {
+         background-color: var(--button-secondary-bg);
+     }
+      .start-buttons button#resumeButton:hover {
+         background-color: var(--button-secondary-hover);
+     }
+     #resumePrompt {
+         margin-top: 15px;
+         padding: 10px;
+         background-color: #fff3cd;
+         border: 1px solid #ffeeba;
+         border-radius: 4px;
+         color: #856404;
+         font-size: 0.9em;
+         margin-bottom: 15px;
+     }
+
+    /* --- Contenedor Principal --- */
+    .main-container {
+      max-width: 900px;
+      margin: 20px auto; /* Margen superior reducido */
+      padding: 0 15px;
+    }
+
+    /* --- Encabezado --- */
+    .header-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--sas-green-dark);
+      color: #fff;
+      padding: 15px 20px;
+      border-radius: 0 0 8px 8px; /* Redondeo solo abajo */
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      flex-wrap: wrap;
+      gap: 15px;
+      /* Quitar position:fixed si no es necesario que el header sea fijo */
+    }
+    .header-image-container img { height: 45px; width: auto; display: block; }
+    h1 { color: #fff; margin: 0; font-size: 1.6em; font-weight: 600; text-align: center; }
+
+    /* --- Barra de Puntuación y Progreso (Fija) --- */
+    #progress-score-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 15px;
+        font-weight: 600;
+        background-color: var(--sas-green-medium); /* Verde medio SAS */
+        font-size: 0.95em;
+        color: #ffffff; /* Texto blanco para contraste */
+        position: fixed; /* Fijar en la parte superior */
+        top: 0;
+        left: 0;
+        width: 100%;
+        z-index: 950; /* Asegurar que esté sobre otros elementos */
+        border-bottom: 1px solid var(--sas-green-dark); /* Borde oscuro para separar */
+        box-sizing: border-box; /* Incluir padding y border en el ancho */
+        flex-wrap: wrap; /* Permitir que los elementos pasen a la siguiente línea */
+        gap: 10px; /* Espacio entre elementos */
+    }
+    #score-display, #progress-indicator, #pending-indicator {
+        flex-shrink: 0; /* Evitar que los elementos se encojan */
+    }
+    /* Asegurar que los spans y el enlace usen el color blanco */
+    #score-display span, #progress-indicator span, #pending-indicator span {
+        color: #ffffff;
+        margin: 0 3px;
+    }
+     #pendingLink {
+        cursor: pointer;
+        text-decoration: none;
+        color: #ffffff; /* Color blanco para el enlace */
+     }
+     #pendingLink:hover { text-decoration: underline; }
+     #pendingLink.disabled { cursor: default; opacity: 0.6; pointer-events: none; }
+
+
+    /* --- Contenedor del Cuestionario --- */
+    #quiz-container {
+      margin-top: 25px; /* Espacio debajo de la barra fija */
+    }
+
+    /* --- Tarjeta de Pregunta --- */
+    .question-card {
+      background-color: var(--card-background);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 20px 25px;
+      margin-bottom: 25px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      transition: box-shadow 0.3s ease, outline 0.2s ease-in-out;
+      outline: 0px solid transparent; /* Para destacar al navegar a pendientes */
+    }
+    .question-card:hover { box-shadow: 0 4px 8px rgba(0,0,0,0.08); }
+    .question-card p strong { font-weight: 600; color: var(--text-dark); display: block; margin-bottom: 15px; }
+
+    /* --- Opciones y Botones --- */
+    .options button { display: flex; align-items: center; width: 100%; margin: 8px 0; padding: 12px 15px; border: 1px solid var(--border-color); border-radius: 6px; background-color: #f8f9fa; color: var(--text-dark); cursor: pointer; text-align: left; font-size: 0.95em; transition: background-color 0.2s ease, border-color 0.2s ease; }
+    .options button:hover:not(:disabled) { background-color: #e9ecef; border-color: #adb5bd; }
+    .options button:disabled { cursor: not-allowed; opacity: 0.7; }
+    .options button .icon { margin-right: 10px; font-size: 1.1em; min-width: 20px; text-align: center; }
+    /* Estilos para respuestas correctas/incorrectas */
+    .options button.correct { background-color: #d4edda !important; border-color: var(--correct-color) !important; color: #155724 !important; font-weight: 600; opacity: 1 !important; }
+    .options button.correct .icon::before { content: '✔️'; color: var(--correct-color); }
+    .options button.incorrect { background-color: #f8d7da !important; border-color: var(--incorrect-color) !important; color: #721c24 !important; opacity: 1 !important; }
+    .options button.incorrect .icon::before { content: '❌'; color: var(--incorrect-color); }
+    /* Estilo para mostrar la correcta cuando se falla */
+    .options button.show-correct { background-color: #d4edda !important; border-color: var(--correct-color) !important; color: #155724 !important; font-weight: 600; opacity: 0.9 !important; }
+    .options button.show-correct .icon::before { content: '✔️'; color: var(--correct-color); }
+
+
+    /* --- Sección de Explicación --- */
+    .explanation { display: none; /* Oculto por defecto */ margin-top: 15px; padding: 15px; background-color: #eef; border: 1px solid #cce; border-radius: 6px; font-size: 0.9em; color: #334; }
+    .explanation strong { display: block; margin-bottom: 5px; color: #223; }
+
+    /* --- Pregunta Anulada --- */
+    .annulled { font-style: italic; color: var(--text-light); padding: 10px 15px; border: 1px dashed var(--border-color); background-color: #f1f1f1; margin-top: 15px; border-radius: 6px; text-align: center; }
+
+    /* --- Modal de Resultados --- */
+    .modal-overlay { display: none; /* Oculto por defecto */ position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.6); justify-content: center; align-items: center; z-index: 1000; padding: 15px; }
+    .modal-content { background-color: var(--card-background); padding: 30px 40px; border-radius: 12px; box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2); text-align: center; max-width: 500px; width: 100%; animation: fadeInModal 0.3s ease-out; }
+    @keyframes fadeInModal { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+    .modal-content h2 { color: var(--sas-green-dark); margin-top: 0; margin-bottom: 25px; font-size: 1.8em; }
+    .modal-content p { font-size: 1.1em; line-height: 1.7; margin-bottom: 15px; color: var(--text-light); }
+    .modal-content p strong { color: var(--text-dark); font-weight: 600; }
+    .modal-content .score { font-size: 1.6em; font-weight: 600; color: var(--sas-green-dark); margin: 25px 0; padding: 15px; background-color: #e9f5e9; border-radius: 8px; border: 1px solid var(--sas-green-light); }
+    .modal-close-btn { margin-top: 30px; padding: 12px 25px; background-color: var(--sas-green-medium); color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 1.1em; font-weight: 600; transition: background-color 0.2s ease; }
+    .modal-close-btn:hover { background-color: var(--sas-green-dark); }
+
+    /* --- Pie de Página --- */
+    footer { text-align: center; margin-top: 40px; padding: 20px; font-size: 0.85em; color: var(--text-light); border-top: 1px solid var(--border-color); }
+
+    /* --- Media Queries para Responsividad --- */
+    @media (max-width: 768px) {
+      h1 { font-size: 1.4em; }
+      .header-container { padding: 12px 15px; }
+      .main-container { margin-top: 15px; }
+      #progress-score-bar { font-size: 0.9em; padding: 8px 15px; flex-wrap: wrap; gap: 5px; justify-content: center;} /* Ajustar barra fija */
+      .question-card { padding: 15px 20px; }
+      .options button { font-size: 0.9em; padding: 10px 12px; }
+      .modal-content { padding: 25px 30px; }
+      .modal-content h2 { font-size: 1.6em; }
+      .modal-content p { font-size: 1em; }
+      .modal-content .score { font-size: 1.4em; }
+      .modal-close-btn { font-size: 1em; padding: 10px 20px; }
+       body.exam-active { padding-top: var(--mobile-fixed-counter-height); } /* Ajustar padding para barra fija en móvil */
+    }
+     @media (max-width: 480px) {
+         h1 { font-size: 1.2em; }
+         .header-container { justify-content: space-around; }
+         .header-image-container img { height: 35px; }
+         .main-container { margin-top: 10px; padding: 0 10px; }
+         #progress-score-bar { font-size: 0.85em; padding: 6px 10px; justify-content: space-around; } /* Ajustar barra fija */
+         #score-display, #progress-indicator, #pending-indicator { margin: 3px 5px; }
+         .question-card { padding: 15px; }
+         .options button { font-size: 0.85em; }
+         .modal-content { padding: 20px; }
+         .modal-content h2 { font-size: 1.4em; }
+         .start-buttons button { width: calc(100% - 10px); margin: 8px 5px; font-size: 1em; padding: 10px 20px;}
+     }
+
+     /* Utility class to hide elements */
+    .hidden {
+        display: none !important;
+    }
+
+  .question-sources { margin-top: 12px; padding-top: 10px; border-top: 1px solid #cce; }
+.question-sources ul { margin: 4px 0; padding-left: 20px; }
+.question-sources a { color: #005b40; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+
+  <div id="startScreen">
+      <h2>EXAMEN SAS 2026</h2>
+      <p>76 preguntas puntuables · 2 anuladas · Penalización de ¼ por fallo</p><details><summary>Preguntas anuladas según la plantilla definitiva</summary><ul style="text-align:left"><li><strong>Pregunta 19.</strong> Las pruebas de dilución/concentración de la orina se emplean para:<br>Anulada por la plantilla definitiva (p. 1, pregunta 19). Las pruebas de concentración y dilución urinaria valoran la capacidad renal de modificar la concentración de orina, relacionada con la función tubular y otros mecanismos reguladores. No se asigna respuesta puntuable.</li><li><strong>Pregunta 152.</strong> Sobre la base de datos bibliográficos &quot;CUIDEN CITACION&quot;, todas las afirmaciones siguientes son ciertas, EXCEPTO:<br>Anulada por la plantilla definitiva (p. 1, pregunta 152). CUIDEN Citación es un recurso bibliométrico de la Fundación Index. Aunque el examen original menciona B, la anulación elimina cualquier respuesta puntuable.</li></ul></details>
+      <div id="resumePrompt" class="hidden">
+          <p>Se encontró progreso guardado.</p>
+      </div>
+      <div class="start-buttons">
+          <button id="startButton">Empezar Examen</button>
+          <button id="resumeButton" class="hidden">Continuar Examen Anterior</button>
+      </div>
+  </div>
+
+  <header class="header-container hidden">
+    <div class="header-image-container">
+      <img src="https://www.sspa.juntadeandalucia.es/servicioandaluzdesalud/sites/default/files/sspa/paginas/files/2023-11/logo_SAS_horizontal_color_positivo.png"
+           alt="Logotipo Servicio Andaluz de Salud (SAS)"
+           onerror="this.style.display='none'; console.error('Error al cargar el logo del SAS');">
+           </div>
+    <h1>EXAMEN SAS 2026</h1>
+  </header>
+
+  <div id="progress-score-bar" class="hidden">
+      <div id="score-display">
+          Acertadas: <span id="correct-count">0</span> | Falladas: <span id="incorrect-count">0</span>
+      </div>
+      <div id="progress-indicator">
+          Progreso: <span id="answered-count">0</span> / <span id="total-questions">0</span>
+      </div>
+      <div id="pending-indicator">
+          <a href="#" id="pendingLink" title="Ir a la siguiente pregunta pendiente">Pendientes: <span id="contador-pendientes">0</span></a>
+      </div>
+  </div>
+
+  <div class="main-container hidden">
+    <div id="quiz-container">
+      </div>
+  </div>
+
+  <footer class="hidden">
+    &copy; 2026 Cuestionario Interactivo. Contenido adaptado de la plantilla definitiva SAS y los manuales CIE-10-ES Diagnósticos y Procedimientos 2026. Las materias ajenas a CIE-10-ES se justifican mediante su normativa o conceptos específicos.
+  </footer>
+
+  <div id="results-modal-overlay" class="modal-overlay">
+      <div class="modal-content">
+          <h2>¡Test Completado!</h2>
+          <p>Estos son tus resultados:</p>
+          <p>Preguntas Acertadas: <strong id="modal-correct-count">0</strong></p>
+          <p>Preguntas Falladas: <strong id="modal-incorrect-count">0</strong></p>
+          <div class="score">
+              Puntuación Final: <span id="modal-final-score">0.00</span> / 100
+          </div>
+          <button class="modal-close-btn" onclick="closeResultsModal()">Cerrar</button>
+          </div>
+  </div>
+
+  <script defer> // 'defer' asegura que el script se ejecute después de parsear el HTML
+    // --- Constantes y Variables Globales ---
+    const quizContainer = document.getElementById("quiz-container");
+    const resultsModalOverlay = document.getElementById('results-modal-overlay');
+    const modalCorrectCountSpan = document.getElementById('modal-correct-count');
+    const modalIncorrectCountSpan = document.getElementById('modal-incorrect-count');
+    const modalFinalScoreSpan = document.getElementById('modal-final-score');
+    const startScreen = document.getElementById('startScreen');
+    const startButton = document.getElementById('startButton');
+    const resumeButton = document.getElementById('resumeButton');
+    const resumePrompt = document.getElementById('resumePrompt');
+    const examHeader = document.querySelector('.header-container');
+    const progressScoreBar = document.getElementById('progress-score-bar');
+    const mainContainer = document.querySelector('.main-container');
+    const footer = document.querySelector('footer');
+
+    // --- Elementos del contador fijo ---
+    const correctCountSpan = document.getElementById('correct-count');
+    const incorrectCountSpan = document.getElementById('incorrect-count');
+    const answeredCountSpan = document.getElementById('answered-count');
+    const totalQuestionsSpan = document.getElementById('total-questions');
+    const pendingLink = document.getElementById('pendingLink'); // Enlace para pendientes
+    const contadorPendientesSpan = document.getElementById("contador-pendientes"); // Span para número pendientes
+
+    const progressKey = 'examProgressSAS_2026_definitivo_v1'; // Clave única para guardar progreso (actualizada)
+
+    let correctCount = 0; // Contador de respuestas correctas
+    let incorrectCount = 0; // Contador de respuestas incorrectas
+    let answeredCount = 0; // Contador de preguntas respondidas
+    let allParsedQuestions = []; // Array con todas las preguntas parseadas
+    let activeQuestions = [];    // Array con las preguntas de la sesión actual (válidas)
+    let totalActiveQuestions = 0; // Número total de preguntas válidas en la sesión
+    let userSelections = {}; // Objeto para guardar las respuestas del usuario (útil para revisión)
+    let pointsPerCorrect = 0; // Puntos por respuesta correcta
+    let penaltyPerIncorrect = 0; // Penalización por respuesta incorrecta
+
+
+    // --- Array de Preguntas (Modificado para quitar números) ---
+    // Contiene los datos de cada pregunta: texto, opciones, respuesta correcta e explicación.
+    const questionsData = [
+  {
+    "number": 1,
+    "text": "La vigente Constitución Española fue ratificada el 6 de diciembre de 1978, y por eso celebramos ese día festivo \"de la Constitución\". Pero, ¿qué día entró en vigor esta norma suprema del ordenamiento jurídico español?",
+    "options": [
+      "A) El 7 de diciembre de 1978.",
+      "B) El 29 de diciembre de 1978.",
+      "C) El 1 de enero de 1979.",
+      "D) El mismo día 6 de diciembre de 1978."
+    ],
+    "answer": 1,
+    "disabled": false,
+    "explanation": "Según la Disposición Final de la Constitución Española de 1978, esta entró en vigor el mismo día de la publicación de su texto oficial en el Boletín Oficial del Estado, es decir, el 29 de diciembre de 1978 (tras ser ratificada en referéndum el 6 de diciembre y sancionada por el Rey el 27 de diciembre).",
+    "references": [
+      {
+        "label": "Constitución Española, disposición final; BOE núm. 311 de 29/12/1978.",
+        "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1978-31229"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 1: B",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 2,
+    "text": "El artículo 22.2 del vigente Estatuto de Autonomía de Andalucía (Ley Orgánica 2/2007, de 19 de marzo) señala, específicamente, que los pacientes y usuarios del sistema andaluz de salud tendrán derecho a…. (Señale la respuesta INCORRECTA)",
+    "options": [
+      "A) La libre elección de médico y centro sanitario.",
+      "B) Disponer de segunda opinión facultativa sobre sus procesos.",
+      "C) El acceso a cuidados paliativos.",
+      "D) Acceder a técnicas de Reproducción Humana Asistida."
+    ],
+    "answer": 3,
+    "disabled": false,
+    "explanation": "El artículo 22.2 del Estatuto andaluz enumera expresamente la libre elección, la segunda opinión y los cuidados paliativos. La reproducción humana asistida no figura entre esos derechos específicos.",
+    "references": [
+      {
+        "label": "LO 2/2007, art. 22.2, p. 10 del texto consolidado.",
+        "url": "https://boe.es/buscar/pdf/2007/BOE-A-2007-5825-consolidado.pdf#page=10"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 2: D",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 3,
+    "text": "Son objeto de la Ley de Salud de Andalucía (Ley 2/1998), recogidos en su artículo 1, todos los que se enumeran a continuación, EXCEPTO:",
+    "options": [
+      "A) La regulación general de las actuaciones, que permitan hacer efectivo el derecho a la protección de la salud, previsto en la Constitución Española.",
+      "B) La ordenación general de las actividades sanitarias de las entidades públicas y privadas en Andalucía.",
+      "C) La reducción de la desigualdad en salud, que facilite que las personas andaluzas vivan más años y con más calidad y autonomía.",
+      "D) La definición, el respeto y el cumplimiento de los derechos y obligaciones de los ciudadanos respecto de los servicios sanitarios en Andalucía."
+    ],
+    "answer": 2,
+    "disabled": false,
+    "explanation": "El artículo 1 de la Ley 2/1998 recoge los objetos descritos en A, B y D. La reducción de desigualdades es un objetivo de política sanitaria, pero no figura con esa redacción en dicho artículo.",
+    "references": [
+      {
+        "label": "Ley 2/1998, art. 1, Objeto.",
+        "url": "https://boe.es/buscar/act.php?id=BOE-A-1998-18720#a1"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 3: C",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 4,
+    "text": "¿Qué norma ordena en Andalucía la asistencia sanitaria especializada y establece los órganos de dirección de los hospitales públicos?",
+    "options": [
+      "A) El Decreto 15/1988, de 11 de junio.",
+      "B) El Decreto 197/2007, de 3 de julio.",
+      "C) El Decreto 77/2008, de 4 de marzo.",
+      "D) Ninguna de las anteriores."
+    ],
+    "answer": 3,
+    "disabled": false,
+    "explanation": "La norma que ordena la asistencia especializada y los órganos de dirección hospitalarios es el Decreto 105/1986, de 11 de junio. Ninguno de los tres decretos propuestos coincide.",
+    "references": [
+      {
+        "label": "Decreto 105/1986, capítulos II y III, BOJA núm. 61.",
+        "url": "https://www.juntadeandalucia.es/boja/1986/61/25"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 4: D",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 5,
+    "text": "Según dispone el artículo 3 de la Ley Orgánica 3/2018, de 5 de diciembre, como excepción, las personas vinculadas al fallecido por razones familiares o de hecho así como sus herederos:",
+    "options": [
+      "A) No podrán acceder a los datos del causante, ni solicitar su rectificación o supresión, cuando la persona fallecida lo hubiese prohibido expresamente o así lo establezca una ley. Dicha prohibición no afectará al derecho de los herederos a acceder a los datos de carácter patrimonial del causante.",
+      "B) No podrán acceder a los datos del causante, ni solicitar su rectificación o supresión, cuando la persona fallecida lo hubiese prohibido expresamente o así lo establezca un reglamento. Dicha prohibición no afectará al derecho de los herederos a acceder a los datos de carácter patrimonial del causante.",
+      "C) Podrán acceder a los datos del causante, a solicitar su rectificación o supresión, cuando la persona fallecida lo hubiese prohibido expresamente o así lo establezca una ley. No afectará al derecho de los herederos a acceder a los datos de carácter patrimonial del causante.",
+      "D) Podrán acceder a los datos del causante, a solicitar su rectificación o supresión, cuando la persona fallecida lo hubiese prohibido expresamente o así lo establezca un reglamento. No afectará al derecho de los herederos a acceder a los datos de carácter patrimonial del causante."
+    ],
+    "answer": 0,
+    "disabled": false,
+    "explanation": "El artículo 3.1 de la Ley Orgánica 3/2018 (LOPDGDD) establece que las personas vinculadas al fallecido por razones familiares o de hecho y sus herederos NO podrán acceder a los datos del causante, ni solicitar su rectificación o supresión, cuando el fallecido lo hubiese prohibido expresamente o así lo establezca una ley (nunca un mero reglamento), sin que dicha prohibición afecte al derecho de los herederos a acceder a los datos de carácter patrimonial.",
+    "references": [
+      {
+        "label": "LO 3/2018, art. 3.1, Datos de las personas fallecidas.",
+        "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2018-16673#a3"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 5: A",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 6,
+    "text": "NO es una de las funciones de la Agencia Española de Protección de Datos (AEPD):",
+    "options": [
+      "A) Velar por el cumplimiento de la legislación sobre protección de datos y controlar su aplicación, en especial en lo relativo a los derechos de información, acceso, rectificación, oposición y cancelación de datos.",
+      "B) Realizar formación a los responsables de Protección de Datos de los hospitales.",
+      "C) Redactar una memoria anual, que será presentada por el/la Director/a de la AEPD ante las Cortes.",
+      "D) Sancionar a toda persona responsable o encargado del tratamiento con apercibimiento cuando las operaciones de tratamiento hayan infringido lo dispuesto en la normativa de protección de datos."
+    ],
+    "answer": 1,
+    "disabled": false,
+    "explanation": "El RGPD (artículos 57 y 58) y la LOPDGDD regulan las funciones supervisoras y sancionadoras de la AEPD. La formación específica de responsables de protección de datos hospitalarios no constituye una función expresamente asignada.",
+    "references": [
+      {
+        "label": "Reglamento (UE) 2016/679, arts. 57, 58 y 59 (funciones, poderes e informe de actividad); LO 3/2018, art. 47.",
+        "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj?locale=es"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 6: B",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 7,
+    "text": "Con respecto a las Unidades de Prevención en los centros sanitarios del Servicio Andaluz de Salud, todas las afirmaciones siguientes son correctas, EXCEPTO:",
+    "options": [
+      "A) Se distinguen cuatro niveles, que se denominan como I, II, III y IV.",
+      "B) Dependen de la dirección gerencia del hospital o de la dirección del distrito de atención primaria en la que se ubican.",
+      "C) Entre sus funciones está la evaluación de riesgos.",
+      "D) Fueron creadas por la Orden de 11 de marzo de 2004, conjunta de las Consejerías de Empleo y Desarrollo Tecnológico y de Salud."
+    ],
+    "answer": 0,
+    "disabled": false,
+    "explanation": "La Orden de 11 de marzo de 2004 configura unidades de prevención de niveles I, II y III, regula su dependencia y les encomienda la evaluación de riesgos. La existencia de cuatro niveles es incorrecta.",
+    "references": [
+      {
+        "label": "Orden 11/03/2004, art. 2.3 a-c, clasificación de unidades.",
+        "url": "https://www.juntadeandalucia.es/boja/2004/53/5.html"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 7: A",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 8,
+    "text": "Según el artículo 26 de la Ley 13/2007, de 26 de noviembre, de medidas de prevención y protección integral contra la violencia de género, las Administraciones Públicas de Andalucía, en el ámbito de sus competencias, deberán garantizar a las mujeres víctimas de violencia de género el derecho a:",
+    "options": [
+      "A) Recibir información, asesoramiento y atención adecuada a su situación personal.",
+      "B) Recibir información sobre los centros, recursos y servicios de atención existentes en la Comunidad Autónoma de Andalucía.",
+      "C) Tener acceso a la información en materia de violencia de género a través de las nuevas tecnologías, particularmente en relación a recursos existentes y servicios de atención",
+      "D) Todas las respuestas anteriores son correctas."
+    ],
+    "answer": 3,
+    "disabled": false,
+    "explanation": "El artículo 26 de la Ley 13/2007 contempla información y asesoramiento adecuados, conocimiento de recursos disponibles y acceso a información mediante nuevas tecnologías. Las tres afirmaciones son compatibles.",
+    "references": [
+      {
+        "label": "Ley 13/2007, art. 26, p. 20 del PDF consolidado.",
+        "url": "https://www.boe.es/buscar/pdf/2008/BOE-A-2008-2493-consolidado.pdf#page=20"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 8: D",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 9,
+    "text": "¿En qué año se promulgó el actual Estatuto Marco del personal estatutario de los servicios de salud, derogando y sustituyendo a los tres estatutos de personal que eran normas preconstitucionales?",
+    "options": [
+      "A) En 2006.",
+      "B) En 1986.",
+      "C) En 2002.",
+      "D) En ninguno de los años señalados en las respuestas anteriores."
+    ],
+    "answer": 3,
+    "disabled": false,
+    "explanation": "El actual Estatuto Marco del personal estatutario de los servicios de salud fue aprobado mediante la Ley 55/2003, de 16 de diciembre (año 2003), derogando los tres estatutos preconstitucionales (personal médico, sanitario no facultativo y no sanitario). Al no figurar 2003 en A, B ni C, la respuesta correcta es D.",
+    "references": [
+      {
+        "label": "Ley 55/2003, preámbulo y disposición derogatoria única, BOE núm. 301 de 17/12/2003.",
+        "url": "https://boe.es/buscar/doc.php?id=BOE-A-2003-23101"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 9: D",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 10,
+    "text": "¿Qué artículo de la Ley 41/2002, básica reguladora de la autonomía del paciente y de derechos y obligaciones en materia de información y documentación clínica, regula el derecho a la intimidad?",
+    "options": [
+      "A) Artículo 5.",
+      "B) Artículo 6.",
+      "C) Artículo 7.",
+      "D) Artículo 9."
+    ],
+    "answer": 2,
+    "disabled": false,
+    "explanation": "En la Ley 41/2002, de 14 de noviembre, básica reguladora de la autonomía del paciente, el derecho a la intimidad y confidencialidad de los datos referentes a la salud está regulado en el artículo 7 (el art. 5 regula la titularidad del derecho a la información; el art. 6, la información epidemiológica; y el art. 9, los límites del consentimiento informado).",
+    "references": [
+      {
+        "label": "Ley 41/2002, art. 7, Derecho a la intimidad.",
+        "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2002-22188#a7"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 10: C",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 11,
+    "text": "Es función del/de la Técnico/a Superior en Documentación Sanitaria:",
+    "options": [
+      "A) Organizar y gestionar los archivos de documentación e historias clínicas.",
+      "B) Validar y explotar los datos de Conjunto Mínimo Básico de Datos –C.M.B.D.- (sistema de información que contiene, de forma codificada, la información mínima que ha de figurar en toda alta hospitalaria), mediante herramientas estadísticas, epidemiológicas y de control de calidad.",
+      "C) Definir y evaluar el proceso de tratamiento de la información y la documentación clínica.",
+      "D) Todas las respuestas anteriores son correctas."
+    ],
+    "answer": 3,
+    "disabled": false,
+    "explanation": "La organización de archivos, explotación del CMBD y evaluación del tratamiento de información clínica forman parte del perfil profesional del técnico de documentación sanitaria (RD 768/2014).",
+    "references": [
+      {
+        "label": "RD 768/2014, arts. 4 y 5, competencia general y competencias profesionales; anexo I, módulos Gestión de archivos y Explotación de datos.",
+        "url": "https://www.boe.es/buscar/doc.php?id=BOE-A-2014-10065"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 11: D",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 12,
+    "text": "Es responsabilidad de la Unidad de Documentación:",
+    "options": [
+      "A) Custodiar, conservar y administrar la documentación que se vaya generando.",
+      "B) Colaborar en todas las actividades dirigidas a la consecución de los objetivos establecidos.",
+      "C) Gestionar toda la información clínica generada por la atención a un paciente.",
+      "D) Todas las respuestas anteriores son correctas."
+    ],
+    "answer": 3,
+    "disabled": false,
+    "explanation": "La unidad de documentación centraliza la custodia, conservación, administración y gestión de información clínica, y colabora en los objetivos del centro. Todas las funciones enumeradas pertenecen a su ámbito.",
+    "references": [
+      {
+        "label": "Ley 41/2002, art. 17.4, unidad de admisión y documentación clínica; RD 768/2014, art. 4. Marco normativo general.",
+        "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2002-22188#a17"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 12: D",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 13,
+    "text": "Seleccione el sufijo que significa “Condición anormal, alteración”:",
+    "options": [
+      "A) -algia.",
+      "B) -osis.",
+      "C) -penia.",
+      "D) -malacia."
+    ],
+    "answer": 1,
+    "disabled": false,
+    "explanation": "En terminología médica, el sufijo '-osis' indica condición anormal, proceso patológico o alteración (ej. nefrosis, cirrosis). Por su parte, '-algia' significa dolor, '-penia' deficiencia o disminución y '-malacia' reblandecimiento.",
+    "references": [
+      {
+        "label": "MedlinePlus (Biblioteca Nacional de Medicina de EE. UU.), Appendix A, tabla de condiciones, entrada -osis (recurso web sin paginación).",
+        "url": "https://medlineplus.gov/appendixa.html"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 13: B",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 14,
+    "text": "El prefijo “entero-” significa:",
+    "options": [
+      "A) Músculo.",
+      "B) Intestino.",
+      "C) Boca.",
+      "D) Cerebro."
+    ],
+    "answer": 1,
+    "disabled": false,
+    "explanation": "El prefijo de origen griego 'entero-' (énteron) hace referencia al intestino (ej. enteritis, gastroenterología). Los prefijos equivalentes para las demás opciones son 'mio-' (músculo), 'estomato-' (boca) y 'encéfalo-' (cerebro).",
+    "references": [
+      {
+        "label": "MedlinePlus, Appendix A, Body Parts and Disorders, entrada enter-/entero- (recurso web sin paginación).",
+        "url": "https://medlineplus.gov/appendixa.html"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 14: B",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 15,
+    "text": "La posición en la que el paciente está acostado sobre su espalda en una cama o camilla que se inclina con los pies más altos que la cabeza, es denominada como:",
+    "options": [
+      "A) Genupectoral.",
+      "B) Sims.",
+      "C) Trendelenburg.",
+      "D) Litotomía."
+    ],
+    "answer": 2,
+    "disabled": false,
+    "explanation": "La posición de Trendelenburg consiste en colocar al paciente en decúbito supino sobre un plano inclinado de modo que la cabeza quede más baja que los pies. Genupectoral apoya rodillas y tórax, Sims es decúbito lateral semiprono y litotomía es la posición ginecológica.",
+    "references": [
+      {
+        "label": "NCBI Bookshelf, Nursing Fundamentals, capítulo Mobility, epígrafe Trendelenburg Position, figura 13.17 (recurso web).",
+        "url": "https://www.ncbi.nlm.nih.gov/books/NBK610826/"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 15: C",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 16,
+    "text": "Señale la localización del músculo pectíneo:",
+    "options": [
+      "A) Cara.",
+      "B) Antebrazo.",
+      "C) Muslo.",
+      "D) Cuello."
+    ],
+    "answer": 2,
+    "disabled": false,
+    "explanation": "El músculo pectíneo es un músculo plano y cuadrangular situado en la parte superomedial del muslo (compartimento medial/anterior), que se extiende desde el pubis hasta la línea pectínea del fémur, actuando como aductor y flexor de la cadera.",
+    "references": [
+      {
+        "label": "TeachMeAnatomy, Pectineus, sección inicial y Actions (referencia anatómica complementaria, sin paginación).",
+        "url": "https://teachmeanatomy.info/encyclopaedia/p/pectineus/"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 16: C",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 17,
+    "text": "¿Cuál es la condición indispensable para que un síntoma pueda ser diagnóstico principal?",
+    "options": [
+      "A) Cuando se considera que el síntoma en cuestión, a falta de un diagnóstico definitivo, es causa del ingreso.",
+      "B) Cuando se considera que el síntoma en cuestión es causa del ingreso.",
+      "C) Cuando se considera que el síntoma en cuestión, a falta de un diagnóstico definitivo, no es causa del ingreso.",
+      "D) Cuando se considera que el síntoma en cuestión, encontrado el diagnóstico definitivo, es causa del ingreso."
+    ],
+    "answer": 0,
+    "disabled": false,
+    "explanation": "Manual Diagnósticos, apartado A.4.1 y capítulo 18 (p. 33 y 309-312). Un síntoma puede ser principal si motivó el ingreso y tras el estudio no se establece diagnóstico definitivo que lo explique.",
+    "references": [
+      {
+        "label": "Manual de Codificación CIE-10-ES Diagnósticos, 6.ª edición (2026), p. 311, 18.3 Síntomas como diagnóstico principal; 18.3.1.",
+        "url": "https://www.sanidad.gob.es/estadEstudios/estadisticas/normalizacion/CIE10/2026/ManualCod_CIE_10_ES_Diagn_6_Edic.pdf#page=311"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 17: A",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 18,
+    "text": "En el ámbito de la hospitalización y de la comunidad terapéutica de salud mental, el diagnóstico principal es \"el proceso que, tras el estudio pertinente y al alta hospitalaria, se considera el responsable del ingreso del usuario en el hospital\", utilizando la definición de:",
+    "options": [
+      "A) La Orden 6 Septiembre 1984, del Ministerio de Sanidad y Consumo.",
+      "B) La Ley Orgánica 3/2018, de 5 de diciembre.",
+      "C) La Orden 6 Septiembre 1994, del Ministerio de Sanidad y Consumo.",
+      "D) Ninguna de las respuestas anteriores es correcta."
+    ],
+    "answer": 0,
+    "disabled": false,
+    "explanation": "La Orden de 6 de septiembre de 1984 del Ministerio de Sanidad y Consumo define el diagnóstico principal atendiendo al proceso responsable del ingreso tras el estudio pertinente al alta.",
+    "references": [
+      {
+        "label": "Orden 6/09/1984, anexo, apartado 4, Diagnóstico principal, BOE p. 26686.",
+        "url": "https://www.boe.es/eli/es/o/1984/09/06/%281%29/dof/spa/pdf#page=2"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 18: A",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 19,
+    "text": "Las pruebas de dilución/concentración de la orina se emplean para:",
+    "options": [
+      "A) Realizar un análisis macroscópico de orina.",
+      "B) Realizar un análisis microscópico de orina.",
+      "C) Valorar la función glomerular.",
+      "D) Valorar la función tubular."
+    ],
+    "answer": null,
+    "disabled": true,
+    "explanation": "Anulada por la plantilla definitiva. Las pruebas de concentración y dilución urinaria valoran la capacidad renal de modificar la concentración de orina, relacionada con la función tubular y otros mecanismos reguladores. No se asigna respuesta puntuable.",
+    "references": [
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 19: ANULADA.",
+        "url": ""
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 19: ANULADA",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 20,
+    "text": "El “término clave” es aquella palabra de la expresión diagnóstica que nos permite acceder al término principal del Índice Alfabético de Enfermedades. Este puede ser:",
+    "options": [
+      "A) Patología.",
+      "B) Adjetivo.",
+      "C) Causa del ingreso.",
+      "D) Todas las respuestas anteriores son correctas."
+    ],
+    "answer": 3,
+    "disabled": false,
+    "explanation": "Manual Diagnósticos, A.3.2, p. 32. El término clave permite localizar la entrada principal del índice y puede ser una afección, un adjetivo o la causa del ingreso; todas las propuestas son válidas.",
+    "references": [
+      {
+        "label": "Manual de Codificación CIE-10-ES Diagnósticos, 6.ª edición (2026), p. 32, A.3.2 Identificación del término clave en cada diagnóstico a codificar.",
+        "url": "https://www.sanidad.gob.es/estadEstudios/estadisticas/normalizacion/CIE10/2026/ManualCod_CIE_10_ES_Diagn_6_Edic.pdf#page=32"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 20: D",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 21,
+    "text": "La válvula que separa la aurícula derecha del ventrículo derecho se denomina:",
+    "options": [
+      "A) Aórtica.",
+      "B) Mitral.",
+      "C) Pulmonar.",
+      "D) Tricúspide."
+    ],
+    "answer": 3,
+    "disabled": false,
+    "explanation": "La válvula tricúspide es la válvula auriculoventricular derecha, que separa la aurícula derecha del ventrículo derecho. La válvula mitral (bicúspide) separa la aurícula izquierda del ventrículo izquierdo, mientras que las válvulas pulmonar y aórtica son sigmoideas.",
+    "references": [
+      {
+        "label": "MedlinePlus, Tricuspid regurgitation, introducción (web sin paginación).",
+        "url": "https://medlineplus.gov/ency/article/000169.htm"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 21: D",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 22,
+    "text": "¿Qué documento clínico NO se considera de ayuda para la codificación clínica?",
+    "options": [
+      "A) Informes clínicos radiológicos.",
+      "B) Informes de interconsultas.",
+      "C) Electrocardiogramas.",
+      "D) Hojas de observaciones de enfermería."
+    ],
+    "answer": 2,
+    "disabled": false,
+    "explanation": "El electrocardiograma como trazado aislado requiere interpretación clínica. Son fuentes de apoyo los informes radiológicos e interconsultas, y las observaciones de enfermería para los datos admitidos por la normativa, como los estadios de úlceras por presión. No se asignan diagnósticos mediante la interpretación autónoma de resultados brutos.",
+    "references": [
+      {
+        "label": "Manual de Codificación CIE-10-ES Diagnósticos, 6.ª edición (2026), p. 31, A.3.1 Indización del episodio asistencial; véase también 18.5, p. 313. La regla respalda la interpretación clínica, aunque no enumera literalmente las cuatro opciones.",
+        "url": "https://www.sanidad.gob.es/estadEstudios/estadisticas/normalizacion/CIE10/2026/ManualCod_CIE_10_ES_Diagn_6_Edic.pdf#page=31"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 22: C",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 23,
+    "text": "Según el Real Decreto 572/2023, de 4 de julio, que regula el conjunto mínimo de datos de los informes clínicos en el Sistema Nacional de Salud, ¿cuál de las siguientes opciones corresponde al apartado \"Datos del proceso asistencial\"?",
+    "options": [
+      "A) Tipo de ingreso.",
+      "B) Fecha y hora de ingreso.",
+      "C) Número de afiliado a la Seguridad Social.",
+      "D) Servicio de salud."
+    ],
+    "answer": 0,
+    "disabled": false,
+    "explanation": "En el anexo II del RD 1093/2010, modificado por el RD 572/2023, el tipo de ingreso pertenece a Datos del proceso asistencial. La fecha y hora de ingreso figuran en Datos del documento; el número de afiliación corresponde al paciente y el servicio de salud a la institución emisora.",
+    "references": [
+      {
+        "label": "RD 572/2023, artículo único, apartado siete, nuevo anexo II del RD 1093/2010, tabla Informe clínico de alta, Datos del proceso asistencial.",
+        "url": "https://boe.es/buscar/doc.php?id=BOE-A-2023-15551"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 23: A",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 24,
+    "text": "Respecto al Registro de Voluntades Vitales Anticipadas (VVA) de Andalucía, señale la respuesta INCORRECTA:",
+    "options": [
+      "A) La inscripción en el Registro de la declaración de VVA no conllevará la incorporación de la misma en la historia de salud del Sistema Sanitario Público de Andalucía (SSPA).",
+      "B) La persona otorgante podrá revocar su declaración de VVA en cualquier momento.",
+      "C) Entre las personas que pueden hacer la VVA se encuentran las personas menores de edad emancipadas.",
+      "D) El acceso al Registro por parte de profesionales sanitarios que participen en el proceso asistencial de la persona, podrá hacerse por vía telemática, por vía telefónica, o mediante la consulta desde la historia de salud del SSPA."
+    ],
+    "answer": 0,
+    "disabled": false,
+    "explanation": "El Decreto 59/2012, de 13 de marzo, por el que se regula la organización y funcionamiento del Registro de Voluntades Vitales Anticipadas de Andalucía, establece que la inscripción en el Registro SÍ conlleva su incorporación a la historia de salud digital del SSPA (Diraya) para garantizar su consulta por los profesionales; por ello, la afirmación A es incorrecta.",
+    "references": [
+      {
+        "label": "Decreto 59/2012, art. 13, BOJA núm. 59, p. 43 (PDF p. 4); incorporación a la Historia de Salud.",
+        "url": "https://www.juntadeandalucia.es/export/drupaljda/salud_5af19569e7c37_decreto_59_2012_13_marzo.pdf#page=4"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 24: A",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 25,
+    "text": "En los centros sanitarios andaluces, las Comisiones de Documentación Clínica tienen competencias clave en la supervisión de la calidad. ¿Cuál de las siguientes NO es una de sus funciones principales?",
+    "options": [
+      "A) Establecer el procedimiento operativo de digitalización de historias clínicas.",
+      "B) Proponer estándares de calidad y seguridad para los procesos de documentación sanitaria.",
+      "C) Elaborar los procedimientos de evaluación de riesgos laborales del personal sanitario.",
+      "D) Garantizar el cumplimiento de las normativas sobre protección de datos y confidencialidad."
+    ],
+    "answer": 2,
+    "disabled": false,
+    "explanation": "Los procedimientos de evaluación de riesgos laborales corresponden a los órganos de prevención. La Comisión de Documentación Clínica se ocupa de la organización, calidad, seguridad y confidencialidad documental.",
+    "references": [
+      {
+        "label": "Ley 31/1995, art. 16, evaluación de riesgos, y art. 31, servicios de prevención. Referencia indirecta; no se ha localizado el reglamento específico de la comisión.",
+        "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1995-24292#a16"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 25: C",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 26,
+    "text": "En el contexto de la normalización de los documentos clínicos, ¿qué estándar internacional se utiliza más comúnmente en España para garantizar la interoperabilidad de las historias clínicas electrónicas?",
+    "options": [
+      "A) DICOM.",
+      "B) HL7.",
+      "C) SNOMED CT.",
+      "D) ISO 9001."
+    ],
+    "answer": 1,
+    "disabled": false,
+    "explanation": "HL7 (Health Level Seven), incluidos CDA y FHIR, proporciona estándares para el intercambio de información clínica y la interoperabilidad de historias electrónicas. DICOM se emplea en imagen médica, SNOMED CT es una terminología clínica e ISO 9001 regula sistemas de gestión de calidad. La plantilla señala B; la referencia acredita la función de HL7, sin aportar una comparación de frecuencia de uso en España.",
+    "references": [
+      {
+        "label": "HL7 Electronic Health Record System Functional Model, Release 2.1.1, requisito TI.5 Standards-Based Interoperability (web sin paginación); acredita la función de HL7, no la frecuencia relativa de uso en España.",
+        "url": "https://hl7.org/ehrs/uv/ehrsfmr2/Normative1/en/Requirements-EHRSFMR2-TI.5.html"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 26: B",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 27,
+    "text": "Seleccione la ventaja que tienen los archivos descentralizados:",
+    "options": [
+      "A) Evitan la duplicación de documentos.",
+      "B) Tienen un mayor coste de gestión.",
+      "C) Necesitan disponer de un gran espacio.",
+      "D) La documentación se encuentra disponible en el lugar de origen."
+    ],
+    "answer": 3,
+    "disabled": false,
+    "explanation": "La principal ventaja de los archivos descentralizados (ubicados en cada servicio o unidad clínica) es la disponibilidad inmediata de la documentación en el propio lugar donde se genera y consulta. Evitar duplicidades, ahorrar espacio y reducir costes de gestión son ventajas propias de los archivos centralizados.",
+    "references": [
+      {
+        "label": "RD 768/2014, anexo I, módulo profesional 1518 Archivo y documentación sanitarios, contenidos de gestión de archivos. Marco formativo; la ventaja se deduce de la descentralización.",
+        "url": "https://www.boe.es/buscar/doc.php?id=BOE-A-2014-10065"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 27: D",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 28,
+    "text": "¿Cuál es el indicador clave de calidad de un Archivo de Historias Clínicas?",
+    "options": [
+      "A) La Historia Clínica.",
+      "B) El préstamo de Historias Clínicas.",
+      "C) La disponibilidad de la Historia Clínica.",
+      "D) La devolución de Historias Clínicas."
+    ],
+    "answer": 2,
+    "disabled": false,
+    "explanation": "El indicador clave de calidad de un Archivo de Historias Clínicas es la disponibilidad de la historia clínica, es decir, la proporción de historias solicitadas que el archivo logra localizar y suministrar correctamente en tiempo y forma para la asistencia.",
+    "references": [
+      {
+        "label": "Ley 41/2002, art. 17.1, conservación y recuperación de documentación clínica; RD 768/2014, anexo I, módulo Archivo y documentación sanitarios. Referencia indirecta para el indicador.",
+        "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2002-22188#a17"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 28: C",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 29,
+    "text": "¿Cuál es el sistema que se utiliza en el Servicio Andaluz de Salud como soporte de la historia clínica electrónica?",
+    "options": [
+      "A) Gerhonte.",
+      "B) Gesforma.",
+      "C) Diraya.",
+      "D) Las respuestas B) y C) son correctas."
+    ],
+    "answer": 2,
+    "disabled": false,
+    "explanation": "Diraya es el sistema corporativo del Servicio Andaluz de Salud que soporta la Historia de Salud Única electrónica de la ciudadanía andaluza. Gerhonte es el sistema de gestión de recursos humanos y nóminas del SAS, y Gesforma gestiona la formación continuada.",
+    "references": [
+      {
+        "label": "SAS, ayudaDIGITAL, Portal Diraya, primer apartado descriptivo (web sin paginación).",
+        "url": "https://www.sspa.juntadeandalucia.es/servicioandaluzdesalud/ayudadigital/aplicaciones/asistenciales/portal-diraya"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 29: C",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 30,
+    "text": "Los atributos definitorios de SNOMED CT se utilizan para representar el significado de conceptos en:",
+    "options": [
+      "A) Nueve jerarquías.",
+      "B) Ocho jerarquías.",
+      "C) Diez jerarquías.",
+      "D) Seis jerarquías."
+    ],
+    "answer": 0,
+    "disabled": false,
+    "explanation": "De acuerdo con el modelo conceptual de SNOMED CT, los atributos definitorios se utilizan para representar formalmente el significado de los conceptos en 9 jerarquías: Hallazgo clínico, Procedimiento, Procedimiento de evaluación, Situación con contexto explícito, Evento, Objeto físico, Espécimen, Estructura corporal y Producto farmacéutico/biológico.",
+    "references": [
+      {
+        "label": "SNOMED International, Guía de Introducción a SNOMED CT, capítulo 6, apartado atributos definitorios (enumera nueve jerarquías).",
+        "url": "https://docs.snomed.org/snomed-ct-practical-guides/guia-de-introduccion-a-snomed-ct/6-modelo-conceptual-de-snomed-ct"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 30: A",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 31,
+    "text": "¿Qué edición de la CIE-O es la más actual?",
+    "options": [
+      "A) 2ª Edición.",
+      "B) 5ª Edición.",
+      "C) 3ª Edición.",
+      "D) 4ª Edición."
+    ],
+    "answer": 2,
+    "disabled": false,
+    "explanation": "La tercera edición de la CIE-O es la aplicable. Desde el 1 de enero de 2026 la normativa española utiliza la revisión CIE-O-3.2 para codificar la morfología de las neoplasias. En la codificación de episodios asistenciales, la localización tumoral se identifica mediante CIE-10-ES Diagnósticos y la morfología se añade mediante CIE-O-3.2.",
+    "references": [
+      {
+        "label": "Manual de Codificación CIE-10-ES Diagnósticos, 6.ª edición (2026), p. 74, 2.2.1 Nomenclatura vigente y 2.2.2 Estructura del código.",
+        "url": "https://www.sanidad.gob.es/estadEstudios/estadisticas/normalizacion/CIE10/2026/ManualCod_CIE_10_ES_Diagn_6_Edic.pdf#page=74"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 31: C",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 32,
+    "text": "En la sección de Obstetricia de la CIE-10-ES hay 12 tipos de procedimientos.¿Cuántos de estos procedimientos son específicos de esta sección?",
+    "options": [
+      "A) Dos.",
+      "B) Tres.",
+      "C) Cuatro.",
+      "D) Ninguno, son todos los mismos de todas las secciones."
+    ],
+    "answer": 0,
+    "disabled": false,
+    "explanation": "En la Sección 1 (Obstetricia) de la CIE-10-ES Procedimientos existen 12 tipos de procedimientos, de los cuales solo 2 son exclusivos y específicos de esta sección: Aborto (carácter A) y Parto (carácter E). Los otros 10 tipos de procedimiento (Cambio, Drenaje, Extracción, Inspección, Inserción, Retirada, Reparación, Reposición, Resección y Trasplante) se comparten con la Sección 0 (Médico y Quirúrgica).",
+    "references": [
+      {
+        "label": "Manual de Codificación CIE-10-ES Procedimientos, 6.ª edición (2026), p. 204, 10.3 Tipo de procedimiento.",
+        "url": "https://www.sanidad.gob.es/estadEstudios/estadisticas/normalizacion/CIE10/2026/ManualCod_CIE_10_ES_Proc_6_Edic.pdf#page=204"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 32: A",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 33,
+    "text": "Si un paciente ingresa por dolor abdominal, y al alta, después de sus pruebas correspondientes, es diagnosticado de sospecha de apendicitis aguda vs colecistitis aguda, ¿cuál sería la secuencia de su codificación con CIE-10-ES?",
+    "options": [
+      "A) Diagnóstico principal la apendicitis aguda, y secundario la colecistitis aguda.",
+      "B) Podría ser diagnóstico principal tanto la apendicitis aguda como la colecistitis aguda.",
+      "C) Diagnóstico principal es el dolor abdominal, y diagnósticos secundarios la apendicitis aguda y la colecistitis aguda.",
+      "D) Diagnóstico principal la colecistitis aguda, y secundario la apendicitis aguda."
+    ],
+    "answer": 2,
+    "disabled": false,
+    "explanation": "El apartado 18.3.2 establece que, si un síntoma motivó el ingreso y al alta se atribuye a diagnósticos alternativos o de sospecha unidos por «versus» (vs) u «o», el síntoma se secuencia como diagnóstico principal y las alternativas como secundarias. En este caso, dolor abdominal como principal y sospecha de apendicitis aguda y colecistitis aguda como secundarios. Esta situación se diferencia de dos enfermedades definitivas coexistentes y de dos diagnósticos que cumplen por igual los criterios de principal sin ese contexto sintomático.",
+    "references": [
+      {
+        "label": "Manual de Codificación CIE-10-ES Diagnósticos, 6.ª edición (2026), p. 312, 18.3.2 Síntoma atribuible a dos o más enfermedades expresadas como diagnósticos alternativos o de sospecha (pp. 311-312).",
+        "url": "https://www.sanidad.gob.es/estadEstudios/estadisticas/normalizacion/CIE10/2026/ManualCod_CIE_10_ES_Diagn_6_Edic.pdf#page=312"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 33: C",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 34,
+    "text": "¿Cuál de estas palabras NO sería un término clave para la codificación de diagnósticos con CIE-10-ES?",
+    "options": [
+      "A) Bouveret.",
+      "B) Fontán.",
+      "C) Colelitiasis.",
+      "D) Puerperal."
+    ],
+    "answer": 1,
+    "disabled": false,
+    "explanation": "En CIE-10-ES Diagnósticos, el término clave debe corresponder a un diagnóstico o circunstancia clínica. 'Fontán' (operación/derivación de Fontan) es un epónimo de un procedimiento quirúrgico cardiovascular (cardiopatías congénitas univentriculares), por lo que pertenece a CIE-10-ES Procedimientos y no es término clave de diagnósticos. Sí lo son 'Bouveret' (síndrome), 'Colelitiasis' y 'Puerperal'.",
+    "references": [
+      {
+        "label": "Manual de Codificación CIE-10-ES Diagnósticos, 6.ª edición (2026), p. 32, A.3.2 Identificación del término clave; aplicación al ejemplo Fontán.",
+        "url": "https://www.sanidad.gob.es/estadEstudios/estadisticas/normalizacion/CIE10/2026/ManualCod_CIE_10_ES_Diagn_6_Edic.pdf#page=32"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 34: B",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 35,
+    "text": "Según los grupos de dispositivos utilizados en los procedimientos, ¿a qué grupo pertenece una sonda nasogástrica?",
+    "options": [
+      "A) Dispositivos externos.",
+      "B) Implantes.",
+      "C) Dispositivos simples y mecánicos.",
+      "D) Injertos y prótesis."
+    ],
+    "answer": 2,
+    "disabled": false,
+    "explanation": "El manual identifica cinco grupos de dispositivos: injertos y prótesis, implantes, dispositivos simples y mecánicos, dispositivos electrónicos y dispositivos externos. La sonda nasogástrica es un dispositivo simple y mecánico, al igual que el catéter urinario, ya que mejora o sustituye una función fisiológica.",
+    "references": [
+      {
+        "label": "Manual de Codificación CIE-10-ES Procedimientos, 6.ª edición (2026), p. 32, A.3 Posiciones del código de la sección Médico-Quirúrgica, sexta posición Dispositivo, grupo dispositivos simples y mecánicos.",
+        "url": "https://www.sanidad.gob.es/estadEstudios/estadisticas/normalizacion/CIE10/2026/ManualCod_CIE_10_ES_Proc_6_Edic.pdf#page=32"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 35: C",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 36,
+    "text": "¿Qué procedimiento utilizaremos para codificar la Ventilación de Alta Frecuencia Oscilatoria (VAFO) en un neonato?",
+    "options": [
+      "A) 5A1 Soporte.",
+      "B) 5A0 Asistencia.",
+      "C) 3E0 Introducción.",
+      "D) 3E1 Irrigación."
+    ],
+    "answer": 0,
+    "disabled": false,
+    "explanation": "La ventilación de alta frecuencia oscilatoria (VAFO) es una modalidad de ventilación mecánica invasiva. Se clasifica en la sección 5, Asistencia y Soporte Extracorpóreos o Sistémicos, tipo de procedimiento 5A1 Soporte, que asume la totalidad de la función fisiológica. La tabla 5A19 distingue por duración (menos de 24 horas, 24-96 horas o más de 96 horas consecutivas).",
+    "references": [
+      {
+        "label": "Manual de Codificación CIE-10-ES Procedimientos, 6.ª edición (2026), p. 231, 14.3.2 Tipo de procedimiento: Soporte (valor 1); 14.5 Duración, p. 232.",
+        "url": "https://www.sanidad.gob.es/estadEstudios/estadisticas/normalizacion/CIE10/2026/ManualCod_CIE_10_ES_Proc_6_Edic.pdf#page=231"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 36: A",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 37,
+    "text": "El anexo E de la CIE-10-ES trata de:",
+    "options": [
+      "A) Definiciones de localizaciones anatómicas.",
+      "B) Abordajes.",
+      "C) Clasificación de dispositivos.",
+      "D) Definición de tipos de procedimientos."
+    ],
+    "answer": 2,
+    "disabled": false,
+    "explanation": "El anexo E corresponde a Clasificación de Dispositivos. El anexo A define tipos de procedimiento, B compara tipos de procedimiento médico-quirúrgicos, C recoge términos clave de localizaciones anatómicas, D define localizaciones anatómicas e I recoge abordajes.",
+    "references": [
+      {
+        "label": "Manual de Codificación CIE-10-ES Procedimientos, 6.ª edición (2026), p. 35, A.4 Asignación de código. Tablas e índice alfabético, listado de anexos, Anexo E.",
+        "url": "https://www.sanidad.gob.es/estadEstudios/estadisticas/normalizacion/CIE10/2026/ManualCod_CIE_10_ES_Proc_6_Edic.pdf#page=35"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 37: C",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 38,
+    "text": "Señale la respuesta INCORRECTA sobre los paréntesis “()” de la CIE-10-ES:",
+    "options": [
+      "A) Se utilizan en el índice alfabético de enfermedades.",
+      "B) Incluyen palabras complementarias que pueden estar presentes o ausentes en la expresión que describe una enfermedad sin afectar al código asignado.",
+      "C) Describen epónimos o siglas.",
+      "D) No se utilizan en la Lista tabular de enfermedades."
+    ],
+    "answer": 3,
+    "disabled": false,
+    "explanation": "En la normativa de convenciones de CIE-10-ES Diagnósticos, los paréntesis '()' se utilizan tanto en el Índice Alfabético como en la Lista Tabular de enfermedades para incluir modificadores no esenciales (términos complementarios que pueden estar presentes o ausentes sin alterar el código asignado), así como epónimos o siglas. Por ello, afirmar que no se usan en la Lista Tabular (D) es incorrecto.",
+    "references": [
+      {
+        "label": "Manual de Codificación CIE-10-ES Diagnósticos, 6.ª edición (2026), p. 24, A.2.1 Abreviaturas y puntuación, Paréntesis.",
+        "url": "https://www.sanidad.gob.es/estadEstudios/estadisticas/normalizacion/CIE10/2026/ManualCod_CIE_10_ES_Diagn_6_Edic.pdf#page=24"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 38: D",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 39,
+    "text": "¿Cómo debe codificarse la sepsis grave viral?",
+    "options": [
+      "A) Código de infección viral no especificada, añadiendo código para infección viral primaria si se conoce.",
+      "B) Código de la infección viral específica, con otras complicaciones o con manifestaciones especificadas (si existe esa opción), añadiendo códigos necesarios para identificar disfunción aguda de órganos específico, si se conocen.",
+      "C) Código de la infección viral específica, con otras complicaciones o con manifestaciones especificadas añadiendo el código R65.20 Sepsis grave sin shock séptico.",
+      "D) Código de la infección viral específica, con otras complicaciones o con manifestaciones especificadas (si existe esa opción)."
+    ],
+    "answer": 2,
+    "disabled": false,
+    "explanation": "La sepsis grave viral se codifica con el código de la infección viral específica (con complicaciones o manifestaciones si existe esa opción) y R65.20 si no hay shock séptico. Se añaden los códigos de las disfunciones orgánicas agudas documentadas; si existe shock, corresponde R65.21.",
+    "references": [
+      {
+        "label": "Manual de Codificación CIE-10-ES Diagnósticos, 6.ª edición (2026), p. 56, 1.3 Codificación de la sepsis y la sepsis grave, pp. 55-56. Caso viral específico: Cuaderno n.º 3, 2017, pregunta 32, pp. 72-73.",
+        "url": "https://www.sanidad.gob.es/estadEstudios/estadisticas/normalizacion/CIE10/2026/ManualCod_CIE_10_ES_Diagn_6_Edic.pdf#page=56"
+      },
+      {
+        "label": "Consultar el caso específico en los Cuadernos de Codificación del Ministerio",
+        "url": "https://www.sanidad.gob.es/gl/estadEstudios/estadisticas/normalizacion/CIE10/CIE10ES_cc_2017_2_Cuad_Codif_n3_Proced_frecuentes_pie_20171215.pdf#page=72"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 39: C",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 40,
+    "text": "Señale la respuesta correcta: Una neoplasia de evolución incierta es aquella...",
+    "options": [
+      "A) ...de la cual desconocemos histología y comportamiento.",
+      "B) ...de crecimiento local y no diseminada a localizaciones adyacentes o a distancia.",
+      "C) ...histológicamente bien definida pero cuyo comportamiento ulterior no puede predecirse de acuerdo a criterios clínicos.",
+      "D) ...que está experimentando cambios malignos, pero que aún están limitados al punto de origen, sin invasión del tejido normal circundante."
+    ],
+    "answer": 2,
+    "disabled": false,
+    "explanation": "Según el Capítulo 2 del Manual de Codificación CIE-10-ES Diagnósticos, una neoplasia de evolución o comportamiento incierto (categorías D37-D48) es aquella histológicamente bien definida cuyo comportamiento ulterior (benigno o maligno) no puede predecirse con criterios clínicos. La opción A define comportamiento no especificado (D49), la B define neoplasia benigna y la D define carcinoma in situ.",
+    "references": [
+      {
+        "label": "Manual de Codificación CIE-10-ES Diagnósticos, 6.ª edición (2026), p. 72, 2.1.1 Principios generales.",
+        "url": "https://www.sanidad.gob.es/estadEstudios/estadisticas/normalizacion/CIE10/2026/ManualCod_CIE_10_ES_Diagn_6_Edic.pdf#page=72"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 40: C",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 41,
+    "text": "La clasificación TNM para el estadiaje de las neoplasias es:",
+    "options": [
+      "A) Un sistema de estadificación usado para los cánceres de los órganos reproductores femeninos, incluyendo el cáncer de cuello uterino.",
+      "B) Un sistema que se usa para describir la profundidad de la diseminación del cáncer en la piel.",
+      "C) Un sistema de clasificación de neoplasias por localización anatómica y comportamiento.",
+      "D) Un sistema de clasificación de extensión del tumor, propagación a los ganglios linfáticos y presencia de metástasis."
+    ],
+    "answer": 3,
+    "disabled": false,
+    "explanation": "El sistema internacional TNM (AJCC/UICC) clasifica la extensión anatómica de las neoplasias malignas mediante tres ejes: T (tamaño y extensión local del tumor primario), N (afectación de ganglios linfáticos regionales) y M (presencia o ausencia de metástasis a distancia). La opción A corresponde a FIGO, la B a Clark/Breslow y la C a la CIE-O.",
+    "references": [
+      {
+        "label": "Instituto Nacional del Cáncer (NCI), Estadificación del cáncer, epígrafe Sistema TNM (web sin paginación).",
+        "url": "https://www.cancer.gov/espanol/cancer/diagnostico-estadificacion/estadificacion"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 41: D",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 42,
+    "text": "De las siguientes definiciones, ¿cuál corresponde a una \"Urgencia hipertensiva\"?",
+    "options": [
+      "A) Episodio de hipertensión arterial grave que provoca lesiones agudas y graves de los órganos diana, con riesgo de compromiso vital.",
+      "B) Elevación aguda de la presión arterial que no provoca afectación de los órganos diana, o si esta se produce es leve.",
+      "C) Elevaciones tensionales agudas que no pueden llegar a clasificarse.",
+      "D) Elevación de los niveles de presión arterial de forma continua o sostenida."
+    ],
+    "answer": 1,
+    "disabled": false,
+    "explanation": "La urgencia hipertensiva es una elevación aguda de la presión sin lesión aguda grave de órganos diana; la emergencia conlleva daño grave. Manual Diagnósticos, p. 171, códigos I16.0 e I16.1.",
+    "references": [
+      {
+        "label": "Manual de Codificación CIE-10-ES Diagnósticos, 6.ª edición (2026), p. 171, 9.2.8 Crisis hipertensiva (I16.0 e I16.1).",
+        "url": "https://www.sanidad.gob.es/estadEstudios/estadisticas/normalizacion/CIE10/2026/ManualCod_CIE_10_ES_Diagn_6_Edic.pdf#page=171"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 42: B",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 43,
+    "text": "¿Cómo se codifica la expresión \"isquemia crónica de miembro inferior en un paciente diabético\"?",
+    "options": [
+      "A) Se utilizará codificación múltiple, primero la complicación vascular de la diabetes y segundo el correspondiente código adicional de aterosclerosis para identificar el estadio clínico.",
+      "B) Se utilizará codificación múltiple, primero la aterosclerosis para identificar el estadio clínico y segundo el correspondiente código adicional para la diabetes con angiopatía periférica.",
+      "C) Se utilizará codificación múltiple, primero la aterosclerosis para identificar el estadio clínico y segundo el correspondiente código adicional para la diabetes sin complicaciones.",
+      "D) Con un código para identificar la diabetes con angiopatía periférica."
+    ],
+    "answer": 0,
+    "disabled": false,
+    "explanation": "La arteriopatía diabética periférica con manifestaciones de isquemia crónica de las extremidades inferiores requiere codificación múltiple. Se registra primero la diabetes con angiopatía periférica (por ejemplo, E11.51 sin gangrena o E11.52 con gangrena en diabetes tipo 2), seguida del código de aterosclerosis de miembros inferiores (I70.2- cuando corresponde a arterias nativas) para identificar el estadio clínico y la lateralidad. Si la afectación bilateral presenta grados diferentes, pueden requerirse dos códigos adicionales de aterosclerosis.",
+    "references": [
+      {
+        "label": "Cuaderno CIE-10-ES n.º 8 (2.º semestre 2019), apartado sobre arteriopatía diabética e isquemia crónica de miembro inferior, p. 21.",
+        "url": "https://www.sanidad.gob.es/ca/estadEstudios/estadisticas/normalizacion/CIE10/2019_Cuaderno_8_Diag_proc_frec_cir_vascular.pdf#page=21"
+      },
+      {
+        "label": "Manual de Codificación CIE-10-ES Diagnósticos, 6.ª edición (2026), p. 248, 12.4.2.b Úlceras arteriales o isquémicas, tabla 12.1; 4.1.3.e Manifestaciones vasculares periféricas, p. 110.",
+        "url": "https://www.sanidad.gob.es/estadEstudios/estadisticas/normalizacion/CIE10/2026/ManualCod_CIE_10_ES_Diagn_6_Edic.pdf#page=248"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 43: A",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 44,
+    "text": "¿Cuál de las siguientes patologías respiratorias NO tiene instrucción o código de combinación para especificar la existencia de infección aguda de vías respiratorias inferiores?",
+    "options": [
+      "A) Bronquiectasias.",
+      "B) EPOC.",
+      "C) Gripe.",
+      "D) Asma."
+    ],
+    "answer": 3,
+    "disabled": false,
+    "explanation": "En el Capítulo 10 de CIE-10-ES Diagnósticos, las bronquiectasias (J47.0), la EPOC (J44.0) y la gripe (J09-J11) disponen de códigos combinados o instrucciones específicas para reflejar una infección aguda de vías respiratorias inferiores. En cambio, la categoría J45 (Asma) no contempla código combinado ni instrucción específica para dicha infección.",
+    "references": [
+      {
+        "label": "Manual de Codificación CIE-10-ES Diagnósticos, 6.ª edición (2026), p. 199, 10.4.1 EPOC, pp. 196-198; 10.4.2 Asma, pp. 198-199; 10.5 Bronquiectasias, p. 200.",
+        "url": "https://www.sanidad.gob.es/estadEstudios/estadisticas/normalizacion/CIE10/2026/ManualCod_CIE_10_ES_Diagn_6_Edic.pdf#page=199"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 44: D",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 45,
+    "text": "Respecto a la codificación del asma con CIE-10-ES, señale la respuesta correcta:",
+    "options": [
+      "A) La presencia de “crisis asmática” es sinónimo de estado asmático.",
+      "B) La presencia de insuficiencia respiratoria está implícita y no es necesario usar codificación múltiple.",
+      "C) El asma con obstrucción crónica requiere de codificación múltiple.",
+      "D) En CIE-10-ES no existen códigos para especificar el tipo de asma."
+    ],
+    "answer": 2,
+    "disabled": false,
+    "explanation": "Según el Capítulo 10 del Manual CIE-10-ES Diagnósticos, el asma con obstrucción crónica (EPOC) requiere codificación múltiple (EPOC en J44.- más el código del tipo de asma en J45.-, según la nota 'Codifique además el tipo de asma'). Son falsas A ('crisis asmática' equivale a exacerbación aguda, no a estado asmático), B (la insuficiencia respiratoria debe codificarse aparte) y D (la CIE-10-ES sí diferencia gravedad y tipo de asma).",
+    "references": [
+      {
+        "label": "Manual de Codificación CIE-10-ES Diagnósticos, 6.ª edición (2026), p. 199, 10.4.2 Asma bronquial.",
+        "url": "https://www.sanidad.gob.es/estadEstudios/estadisticas/normalizacion/CIE10/2026/ManualCod_CIE_10_ES_Diagn_6_Edic.pdf#page=199"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 45: C",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 46,
+    "text": "La hepatitis vírica, según su patrón fisiológico, ¿en qué grupo se clasificaría?",
+    "options": [
+      "A) Hepatopatías colestásicas.",
+      "B) Hepatopatías hepatocelulares.",
+      "C) Hepatopatías mixtas.",
+      "D) Hepatopatías obstructivas."
+    ],
+    "answer": 1,
+    "disabled": false,
+    "explanation": "Fisiopatológicamente, las hepatitis víricas se clasifican como hepatopatías de patrón hepatocelular (citolítico), caracterizadas por daño y necrosis directa del hepatocito con marcada elevación de transaminasas (AST/ALT) frente al patrón colestásico/obstructivo (predominio de fosfatasa alcalina, GGT y bilirrubina).",
+    "references": [
+      {
+        "label": "Manual de Codificación CIE-10-ES Diagnósticos, 6.ª edición (2026), p. 229, 11.15 Hepatopatías.",
+        "url": "https://www.sanidad.gob.es/estadEstudios/estadisticas/normalizacion/CIE10/2026/ManualCod_CIE_10_ES_Diagn_6_Edic.pdf#page=229"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 46: B",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 47,
+    "text": "Si a un paciente se le diagnostica de pancreatitis aguda sobre una pancreatitis crónica, seleccione la respuesta INCORRECTA sobre su codificación con CIE-10-ES:",
+    "options": [
+      "A) El diagnóstico principal será la pancreatitis aguda.",
+      "B) La pancreatitis crónica será diagnóstico secundario.",
+      "C) Se necesitarán dos códigos para su codificación.",
+      "D) La pancreatitis crónica será diagnóstico principal."
+    ],
+    "answer": 3,
+    "disabled": false,
+    "explanation": "Manual Diagnósticos, p. 238. La pancreatitis aguda sobre crónica exige dos códigos: el de aguda como diagnóstico principal y el de crónica como secundario. Por eso D es incorrecta.",
+    "references": [
+      {
+        "label": "Manual de Codificación CIE-10-ES Diagnósticos, 6.ª edición (2026), p. 238, 11.18.4 Pancreatitis, pp. 237-238.",
+        "url": "https://www.sanidad.gob.es/estadEstudios/estadisticas/normalizacion/CIE10/2026/ManualCod_CIE_10_ES_Diagn_6_Edic.pdf#page=238"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 47: D",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 48,
+    "text": "¿Cuál es la codificación CIE-10-ES adecuada para codificar una ITU (infección del tracto urinario) como complicación tras biopsia prostática transrectal?",
+    "options": [
+      "A) N99.89 Otras complicaciones y trastornos posprocedimiento del aparato genitourinario+ N39.0 Infección de tracto urinario, localización no especificada + Y83.8 Otros procedimientos quirúrgicos.",
+      "B) N39.0 Infección de tracto urinario, localización no especificada + Y83.8 Otros procedimientos quirúrgicos.",
+      "C) T81.49 Infección después de un procedimiento, otra zona quirúrgica + N39.0 Infección de tracto urinario, localización no especificada + Y83.8 Otros procedimientos quirúrgicos.",
+      "D) T81.43 Infección después de un procedimiento, zona quirúrgica de órgano y espacio + N39.0 Infección de tracto urinario, localización no especificada + Y83.8 Otros procedimientos quirúrgicos."
+    ],
+    "answer": 0,
+    "disabled": false,
+    "explanation": "Si se documenta que la ITU es una complicación de la biopsia prostática transrectal, se asignan N99.89 (complicación posprocedimiento del aparato genitourinario), N39.0 (infección urinaria de localización no especificada) y Y83.8 (otros procedimientos quirúrgicos como causa de complicación posterior). La subcategoría T81.4- se orienta a infecciones de heridas quirúrgicas y no es la opción específica para esta ITU. Es imprescindible que la relación causal esté documentada.",
+    "references": [
+      {
+        "label": "Manual de Codificación CIE-10-ES Diagnósticos, 6.ª edición (2026), p. 259, 14.1 Infecciones del tracto urinario, pp. 259-260. Cuaderno n.º 12 (2.º semestre 2021), pregunta 19, pp. 49-50, caso idéntico.",
+        "url": "https://www.sanidad.gob.es/estadEstudios/estadisticas/normalizacion/CIE10/2026/ManualCod_CIE_10_ES_Diagn_6_Edic.pdf#page=259"
+      },
+      {
+        "label": "Consultar el caso específico en los Cuadernos de Codificación del Ministerio",
+        "url": "https://www.msps.es/gl/estadEstudios/estadisticas/normalizacion/CIE10/2022/2022_CUADERNO_N12.pdf#page=49"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 48: A",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 49,
+    "text": "¿Qué tipo/s de procedimiento/s debemos usar para codificar con CIE-10-ES Procedimientos una circuncisión para tratamiento de la fimosis?",
+    "options": [
+      "A) Resección prepucio.",
+      "B) Reparación prepucio.",
+      "C) Liberación pene + Resección prepucio.",
+      "D) Liberación pene + Reparación prepucio."
+    ],
+    "answer": 2,
+    "disabled": false,
+    "explanation": "La circuncisión terapéutica por fimosis implica liberar el pene de la constricción y resecar el prepucio. Se codifica 0VNSXZZ (Liberación de pene, abordaje externo) más 0VTTXZZ (Resección de prepucio, abordaje externo). El Cuaderno n.º 5 distingue esta técnica de la plastia prepucial y la frenuloplastia, que se codifican con liberación.",
+    "references": [
+      {
+        "label": "Cuaderno CIE-10-ES n.º 5, apartado 11.7 Circuncisión y otra cirugía relacionada, p. 92; 0VNSXZZ + 0VTTXZZ.",
+        "url": "https://vsf-iwsold-pro-portal.sanidad.gob.es/eu/estadEstudios/estadisticas/normalizacion/CIE10/CUADERNOS_CODIFICACION_CIE_10_ES_NUMERO_5_928823312208149909.pdf#page=92"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 49: C",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 50,
+    "text": "¿Cómo debe codificarse con CIE-10-ES una dehiscencia de anastomosis intestinal?",
+    "options": [
+      "A) Como complicación del sistema orgánico específico, en este caso K91.89 Otras complicaciones y trastornos de aparato digestivo posprocedimiento.",
+      "B) Con un código correspondiente de la categoría de complicaciones de cuidados (T80- T88) en este caso: T81.32XA Ruptura de herida operatoria (quirúrgica) interna.",
+      "C) Debe utilizarse como diagnóstico principal el código que identifica la complicación del sistema orgánico específico y debe añadirse el código específico de complicaciones de cuidados (T80-T88), en este caso T81.32XA Ruptura de herida operatoria (quirúrgica) interna.",
+      "D) Debe utilizarse como diagnóstico principal el código específico de complicaciones de cuidados (T80-T88), en este caso T81.32XA Ruptura de herida operatoria (quirúrgica) interna, y debe añadirse el código que identifica la complicación del sistema orgánico específico."
+    ],
+    "answer": 2,
+    "disabled": false,
+    "explanation": "La complicación específica del aparato digestivo se secuencia primero (K91.89); se añade T81.32XA para precisar la ruptura de herida operatoria interna en contacto inicial. Manual Diagnósticos, capítulo 11 y normas sobre complicaciones posprocedimiento.",
+    "references": [
+      {
+        "label": "Cuaderno CIE-10-ES n.º 6 (2.º semestre 2018), pregunta 27, pp. 120-121. Manual Diagnósticos 2026, 11.19 p. 238 y 19.9.1 pp. 339-340.",
+        "url": "https://www.sanidad.gob.es/fr/estadEstudios/estadisticas/normalizacion/CIE10/2018_Cuaderno_N6_Tecnicas_en_Oftalmologia_4755746414179253180.pdf#page=120"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 50: C",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 51,
+    "text": "Respecto la codificación del capítulo 19 Lesiones, envenenamientos y otras consecuencias de causas externas en CIE-10-ES, señale la respuesta INCORRECTA:",
+    "options": [
+      "A) Los códigos de este capítulo pueden comenzar por las letras S y T.",
+      "B) La mayoría de los códigos de este capítulo, precisan códigos del capítulo 20 Causas externas de morbilidad, para indicar las causas de las lesiones.",
+      "C) Requiere el uso de séptimo carácter, que son de uso obligatorio en un gran número de códigos.",
+      "D) Este capítulo incluye todas las complicaciones intraoperatorias y posprocedimiento, con códigos específicos para los órganos y estructuras de dicho sistema."
+    ],
+    "answer": 3,
+    "disabled": false,
+    "explanation": "La opción D es incorrecta porque el Capítulo 19 (S00-T88) NO incluye todas las complicaciones intraoperatorias y posprocedimiento: en CIE-10-ES, las complicaciones específicas de cada aparato o sistema se distribuyen en sus respectivos capítulos orgánicos (como I97, J95, K91, N99, G97, M96), reservándose T80-T88 para complicaciones de dispositivos, implantes, heridas o no clasificables en capítulos específicos.",
+    "references": [
+      {
+        "label": "Manual de Codificación CIE-10-ES Diagnósticos, 6.ª edición (2026), p. 318, Capítulo 19, introducción y 19.1.1 Séptimo carácter; 19.9.1, pp. 339-340.",
+        "url": "https://www.sanidad.gob.es/estadEstudios/estadisticas/normalizacion/CIE10/2026/ManualCod_CIE_10_ES_Diagn_6_Edic.pdf#page=318"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 51: D",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 52,
+    "text": "¿Cuál sería la correcta codificación de una salpingectomía laparotómica con extirpación de embarazo tubárico izquierdo?",
+    "options": [
+      "A) 10T20ZZ Resección de productos de la concepción ectópicos, abordaje abierto y 0UT67ZZ Resección de trompa de Falopio izquierda, orificio natural o artificial.",
+      "B) 10T24ZZ Resección de productos de la concepción, ectópicos, abordaje endoscópico percutáneo y 0UT64ZZ Resección de trompa de Falopio izquierda, abordaje endoscópico percutáneo.",
+      "C) 10T20ZZ Resección de productos de la concepción ectópicos, abordaje abierto y 0UT60ZZ Resección de trompa de Falopio izquierda, abordaje abierto.",
+      "D) 10T27ZZ Resección de productos de la concepción ectópicos, orificio natural o artificial."
+    ],
+    "answer": 2,
+    "disabled": false,
+    "explanation": "Según el Manual CIE-10-ES Procedimientos (Sección 1 Obstetricia y Sección 0), cuando un embarazo ectópico tubárico se extirpa junto con la trompa completa mediante laparotomía (abordaje abierto = 0), deben asignarse dos códigos: 10T20ZZ (Resección de productos de la concepción ectópicos, abordaje abierto) y 0UT60ZZ (Resección de trompa de Falopio izquierda, abordaje abierto).",
+    "references": [
+      {
+        "label": "Manual de Codificación CIE-10-ES Procedimientos, 6.ª edición (2026), p. 211, 10.3.5 Tipo de procedimiento: Resección; 10.9 Ejemplos, p. 214.",
+        "url": "https://www.sanidad.gob.es/estadEstudios/estadisticas/normalizacion/CIE10/2026/ManualCod_CIE_10_ES_Proc_6_Edic.pdf#page=211"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 52: C",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 53,
+    "text": "¿Cuál de estos procedimientos se puede utilizar en la codificación de un parto normal?",
+    "options": [
+      "A) Cesárea.",
+      "B) Esterilización.",
+      "C) Vacuo.",
+      "D) Reparación de desgarro."
+    ],
+    "answer": 1,
+    "disabled": false,
+    "explanation": "La esterilización figura expresamente en la tabla de procedimientos admitidos en el parto normal. Si se realiza durante el mismo episodio, se añade Z30.2 y el código de procedimiento. Cesárea, vacuum y reparación de desgarro no cumplen los criterios de O80.",
+    "references": [
+      {
+        "label": "Manual de Codificación CIE-10-ES Diagnósticos, 6.ª edición (2026), p. 291, 15.5.1 Admisión para parto a término sin complicaciones, p. 289; tabla 15.4 Procedimientos asociados a parto normal, p. 291.",
+        "url": "https://www.sanidad.gob.es/estadEstudios/estadisticas/normalizacion/CIE10/2026/ManualCod_CIE_10_ES_Diagn_6_Edic.pdf#page=291"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 53: B",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 54,
+    "text": "La reparación de un desgarro perineal de segundo grado, ¿en qué localización anatómica se codifica con CIE-10-ES?",
+    "options": [
+      "A) Vulva.",
+      "B) Piel perineo.",
+      "C) Músculo perineo.",
+      "D) Cérvix."
+    ],
+    "answer": 2,
+    "disabled": false,
+    "explanation": "La reparación de un desgarro obstétrico se codifica en la sección Médico-Quirúrgica atendiendo al plano corporal más profundo reparado. En el segundo grado el desgarro afecta a la musculatura perineal sin alcanzar el esfínter anal. El manual ofrece el código 0KQM0ZZ (Reparación de músculo perineo, abordaje abierto).",
+    "references": [
+      {
+        "label": "Manual de Codificación CIE-10-ES Procedimientos, 6.ª edición (2026), p. 207, apartado 10.3.3 Procedimientos asociados al parto, Desgarro Obstétrico.",
+        "url": "https://www.sanidad.gob.es/estadEstudios/estadisticas/normalizacion/CIE10/2026/ManualCod_CIE_10_ES_Proc_6_Edic.pdf#page=207"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 54: C",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 55,
+    "text": "¿Cómo se debe codificar, con CIE-10-ES, una úlcera por presión que evoluciona a un estadio superior durante el ingreso?",
+    "options": [
+      "A) Con un código que describa la localización y el estadio especificado como no estadiable.",
+      "B) Con dos códigos diferentes, uno que describa la localización y estadio de la úlcera al ingreso y un segundo código para la úlcera con mayor grado de evolución documentado.",
+      "C) Con un código para la úlcera con mayor grado de evolución documentado durante el episodio.",
+      "D) Con un código para la úlcera de localización y estadio en el momento del ingreso."
+    ],
+    "answer": 1,
+    "disabled": false,
+    "explanation": "Si una úlcera por presión presente al ingreso progresa a un estadio superior durante la hospitalización se asignan dos códigos: uno para su localización y estadio al ingreso, y otro para el mayor estadio documentado durante el episodio. En los registros que emplean el indicador POA, el primero corresponde a S y el grado superior desarrollado después del ingreso a N, conforme a las reglas de códigos de combinación.",
+    "references": [
+      {
+        "label": "Manual de Codificación CIE-10-ES Diagnósticos, 6.ª edición (2026), pp. 245-246, apartado 12.4.1.d Úlcera por presión que evoluciona a un estadio diferente durante el ingreso.",
+        "url": "https://www.sanidad.gob.es/estadEstudios/estadisticas/normalizacion/CIE10/2026/ManualCod_CIE_10_ES_Diagn_6_Edic.pdf#page=245"
+      },
+      {
+        "label": "Manual de Diagnósticos 2026, p. 49, POA: códigos de combinación.",
+        "url": "https://www.sanidad.gob.es/estadEstudios/estadisticas/normalizacion/CIE10/2026/ManualCod_CIE_10_ES_Diagn_6_Edic.pdf#page=49"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 55: B",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 56,
+    "text": "¿Cómo se codifica en CIE-10-ES Procedimientos las microperforaciones o nanofracturas artroscópicas de rodilla?",
+    "options": [
+      "A) Reparación de articulación rodilla, abordaje endoscópico percutáneo.",
+      "B) Escisión de articulación rodilla, abordaje endoscópico percutáneo.",
+      "C) Escisión hueso, abordaje endoscópico percutáneo.",
+      "D) Reparación de bursa y ligamento rodilla, abordaje endoscópico percutáneo"
+    ],
+    "answer": 0,
+    "disabled": false,
+    "explanation": "Las microperforaciones o nanofracturas artroscópicas buscan estimular la reparación cartilaginosa mediante perforaciones del hueso subcondral. El Cuaderno n.º 8 indica Reparación (Q) de articulación de rodilla con abordaje endoscópico percutáneo (4): 0SQC4ZZ para la derecha y 0SQD4ZZ para la izquierda.",
+    "references": [
+      {
+        "label": "Cuaderno CIE-10-ES n.º 8 (2.º semestre 2019), pregunta 48, Microfracturas, microperforaciones, p. 159.",
+        "url": "https://www.sanidad.gob.es/ca/estadEstudios/estadisticas/normalizacion/CIE10/2019_Cuaderno_8_Diag_proc_frec_cir_vascular.pdf#page=159"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 56: A",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 57,
+    "text": "Respecto a la codificación de la epilepsia con CIE-10-ES Diagnósticos, seleccione la respuesta INCORRECTA:",
+    "options": [
+      "A) La epilepsia en el periodo obstétrico requiere un único código del capítulo.",
+      "B) Cuando en la documentación clínica no se especifica como intratable o no intratable, por defecto se considera no intratable.",
+      "C) La epilepsia vascular como secuela de enfermedad cerebrovascular requiere codificación múltiple.",
+      "D) Los siguientes términos se deben considerar equivalentes a intratable: farmacorresistente (resistente a fármacos), resistente al tratamiento, refractaria (a tratamiento médico) y pobremente controlada (o mal controlada)."
+    ],
+    "answer": 0,
+    "disabled": false,
+    "explanation": "La afirmación A es incorrecta porque, según el Capítulo 15 y el Capítulo 6 del Manual CIE-10-ES Diagnósticos, la epilepsia durante el embarazo, parto o puerperio requiere codificación múltiple: primero el código obstétrico O99.35- (Enfermedades del sistema nervioso que complican el embarazo, parto y puerperio) y después el código específico de epilepsia de la categoría G40.-. Las opciones B, C y D son normas oficiales vigentes.",
+    "references": [
+      {
+        "label": "Manual de Codificación CIE-10-ES Diagnósticos, 6.ª edición (2026), p. 137, 6.5.1 Epilepsia, pp. 136-137.",
+        "url": "https://www.sanidad.gob.es/estadEstudios/estadisticas/normalizacion/CIE10/2026/ManualCod_CIE_10_ES_Diagn_6_Edic.pdf#page=137"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 57: A",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 58,
+    "text": "¿Cómo se codificaría una catarata nuclear en paciente diabético?",
+    "options": [
+      "A) Un código para la diabetes con catarata.",
+      "B) Dos códigos: uno para la catarata nuclear y otro para la diabetes, sin asociación.",
+      "C) Dos códigos, un código para la catarata nuclear seguido del código para la diabetes con catarata.",
+      "D) Dos códigos, un código para la diabetes con catarata seguido de catarata nuclear."
+    ],
+    "answer": 1,
+    "disabled": false,
+    "explanation": "La catarata nuclear con esclerosis nuclear se identifica como un tipo concreto de catarata; según la respuesta específica de la Unidad Técnica, se codifica la catarata nuclear y la diabetes por separado. El diagnóstico principal depende del motivo de contacto.",
+    "references": [
+      {
+        "label": "Manual de Codificación CIE-10-ES Diagnósticos, 6.ª edición (2026), p. 152, 7.7 Trastornos del cristalino; Cuaderno n.º 6 (2018), pregunta 8 Catarata nuclear en paciente diabético, p. 105.",
+        "url": "https://www.sanidad.gob.es/estadEstudios/estadisticas/normalizacion/CIE10/2026/ManualCod_CIE_10_ES_Diagn_6_Edic.pdf#page=152"
+      },
+      {
+        "label": "Consultar el caso específico en los Cuadernos de Codificación del Ministerio",
+        "url": "https://www.sanidad.gob.es/va/estadEstudios/estadisticas/normalizacion/CIE10/2018_Cuaderno_N6_Tecnicas_en_Oftalmologia_4755746414179253180.pdf#page=105"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 58: B",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 59,
+    "text": "¿Qué término hace referencia a la disminución de hematíes, leucocitos y plaquetas en sangre?",
+    "options": [
+      "A) Bicitopenia.",
+      "B) Megacitopenia.",
+      "C) Pancitopenia.",
+      "D) Trombocitopenia."
+    ],
+    "answer": 2,
+    "disabled": false,
+    "explanation": "La pancitopenia (código D61.81- en CIE-10-ES) se define como la disminución simultánea de las tres series celulares sanguíneas: hematíes (anemia), leucocitos (leucopenia) y plaquetas (trombocitopenia). La bicitopenia afecta solo a dos series y la trombocitopenia únicamente a las plaquetas.",
+    "references": [
+      {
+        "label": "Manual de Codificación CIE-10-ES Diagnósticos, 6.ª edición (2026), p. 96, 3.1.5.b Pancitopenia; véase introducción del capítulo 3, p. 93.",
+        "url": "https://www.sanidad.gob.es/estadEstudios/estadisticas/normalizacion/CIE10/2026/ManualCod_CIE_10_ES_Diagn_6_Edic.pdf#page=96"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 59: C",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 60,
+    "text": "Respecto la codificación de la demencia con CIE-10-ES, seleccione la respuesta correcta:",
+    "options": [
+      "A) La severidad en la demencia viene recogida en la CIE-10-ES en las categorías F01, F02, F03 con el quinto carácter.",
+      "B) Si un paciente ingresa con demencia con un nivel especificado de severidad, y durante el ingreso progresa a un nivel mayor, asigne solo un código para el nivel de severidad al ingreso.",
+      "C) El cuarto carácter nos da información de la sintomatología predominante que presente el paciente.",
+      "D) La CIE-10-ES clasifica la demencia en base a su etiología y en base a la severidad."
+    ],
+    "answer": 3,
+    "disabled": false,
+    "explanation": "Las categorías F01, F02 y F03 clasifican las demencias por etiología y gravedad. El cuarto carácter identifica gravedad (A leve, B moderada, C grave o no especificada); el quinto informa sobre la sintomatología predominante, y algunos códigos añaden mayor detalle. Si la demencia progresa durante el ingreso, se asigna únicamente el código correspondiente al mayor nivel de gravedad documentado.",
+    "references": [
+      {
+        "label": "Manual de Codificación CIE-10-ES Diagnósticos, 6.ª edición (2026), p. 117, 5.1.1 Demencia (F01-F03), pp. 116-118.",
+        "url": "https://www.sanidad.gob.es/estadEstudios/estadisticas/normalizacion/CIE10/2026/ManualCod_CIE_10_ES_Diagn_6_Edic.pdf#page=117"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 60: D",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 61,
+    "text": "¿Cuál, de los siguientes términos, NO es un modificador esencial frecuente en la codificación con CIE-10-ES de las afecciones originadas en el período perinatal?",
+    "options": [
+      "A) Neonatal.",
+      "B) Pretérmino.",
+      "C) Malformación.",
+      "D) Fetal."
+    ],
+    "answer": 2,
+    "disabled": false,
+    "explanation": "En el Capítulo 16 de CIE-10-ES Diagnósticos (Afecciones originadas en el período perinatal, P00-P96), son modificadores esenciales frecuentes 'neonatal', 'pretérmino' y 'fetal'. En cambio, 'Malformación' remite al Capítulo 17 (Malformaciones congénitas, deformidades y anomalías cromosómicas, Q00-Q99).",
+    "references": [
+      {
+        "label": "Manual de Codificación CIE-10-ES Diagnósticos, 6.ª edición (2026), p. 298, 16.1 Normas de codificación, listado de modificadores esenciales frecuentes.",
+        "url": "https://www.sanidad.gob.es/estadEstudios/estadisticas/normalizacion/CIE10/2026/ManualCod_CIE_10_ES_Diagn_6_Edic.pdf#page=298"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 61: C",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 62,
+    "text": "¿En qué capítulo de la CIE-10-ES Diagnósticos se clasifican los códigos de Propósitos Especiales?",
+    "options": [
+      "A) 22.",
+      "B) 23.",
+      "C) No existe un capítulo para esos códigos.",
+      "D) 18."
+    ],
+    "answer": 0,
+    "disabled": false,
+    "explanation": "En la CIE-10-ES Diagnósticos, el Capítulo 22 está dedicado a 'Códigos para propósitos especiales' (rango U00-U85), reservado para la asignación provisional de enfermedades emergentes o de etiología incierta, como U07.1 (COVID-19) o U07.0 (Trastorno relacionado con el vapeo).",
+    "references": [
+      {
+        "label": "Manual de Codificación CIE-10-ES Diagnósticos, 6.ª edición (2026), p. 369, Capítulo 22: Códigos para propósitos especiales.",
+        "url": "https://www.sanidad.gob.es/estadEstudios/estadisticas/normalizacion/CIE10/2026/ManualCod_CIE_10_ES_Diagn_6_Edic.pdf#page=369"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 62: A",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 63,
+    "text": "En relación con el Manual de Codificación CIE10-ES Diagnósticos, ¿cuál es la respuesta INCORRECTA sobre las Causas Externas?",
+    "options": [
+      "A) Uso obligatorio para utilizar en enfermedades acaecidas durante la actividad física.",
+      "B) Uso obligatorio para utilizar en accidentes relacionados con la atención médica o quirúrgica y sus complicaciones.",
+      "C) Uso obligatorio para acompañar a las lesiones e intoxicaciones.",
+      "D) Uso obligatorio en fracturas traumáticas."
+    ],
+    "answer": 2,
+    "disabled": false,
+    "explanation": "Manual Diagnósticos, 20.1.1, p. 346-347. Las causas externas son obligatorias cuando aportan información no contenida en el propio código de lesión o complicación. Las intoxicaciones ya identifican sustancia e intencionalidad, por lo que no requieren siempre otro código.",
+    "references": [
+      {
+        "label": "Manual de Codificación CIE-10-ES Diagnósticos, 6.ª edición (2026), p. 346, 20.1.1 Obligatoriedad y uso, pp. 346-347.",
+        "url": "https://www.sanidad.gob.es/estadEstudios/estadisticas/normalizacion/CIE10/2026/ManualCod_CIE_10_ES_Diagn_6_Edic.pdf#page=346"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 63: C",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 64,
+    "text": "El sistema de numeración utilizado en informática se llama:",
+    "options": [
+      "A) Terciario.",
+      "B) Primario.",
+      "C) Binario.",
+      "D) Todas las respuestas anteriores son correctas."
+    ],
+    "answer": 2,
+    "disabled": false,
+    "explanation": "El sistema de numeración base utilizado en informática y electrónica digital es el sistema binario (base 2), que representa toda la información y operaciones mediante dos únicos dígitos: 0 y 1 (bits).",
+    "references": [
+      {
+        "label": "IBM, Drawing Pictures, p. 44 del PDF, números binarios (referencia informática técnica).",
+        "url": "https://public.dhe.ibm.com/systems/power/docs/systemi/v6r1/en_US/sc410536.pdf#page=44"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 64: C",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 65,
+    "text": "Para crear un archivo de historias clínicas clasificado por triple dígito terminal, ¿cuántos compartimentos se necesitan?",
+    "options": [
+      "A) 2.000 (dos mil).",
+      "B) 1.000 (mil).",
+      "C) 3.000 (tres mil).",
+      "D) 100 (cien)."
+    ],
+    "answer": 1,
+    "disabled": false,
+    "explanation": "En un archivo de historias clínicas ordenado por triple dígito terminal (secciones primarias formadas por las tres últimas cifras del número de historia clínica, desde 000 hasta 999), el número total de compartimentos o secciones principales necesarios es exactamente 1.000.",
+    "references": [
+      {
+        "label": "RD 768/2014, anexo I, módulo Archivo y documentación sanitarios (marco curricular); resultado por cálculo directo 10 × 10 × 10 = 1.000, no se ha localizado una página institucional que indique literalmente esa cifra.",
+        "url": "https://www.boe.es/buscar/doc.php?id=BOE-A-2014-10065"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 65: B",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 66,
+    "text": "Los resultados anormales de pruebas complementarias, se codifican:",
+    "options": [
+      "A) Siempre.",
+      "B) Nunca.",
+      "C) Solo deben emplearse en la codificación de episodios hospitalarios cuando el médico no refiere ningún diagnóstico que explique el resultado, y lo recoge en el alta como merecedor de atención durante el episodio o bien de seguimiento posterior.",
+      "D) Ninguna es correcta."
+    ],
+    "answer": 2,
+    "disabled": false,
+    "explanation": "Manual Diagnósticos, A.6.2 y 18.5, p. 44 y 313. Los resultados anormales solo se codifican si el médico documenta su relevancia clínica para atención o seguimiento y no identifica un diagnóstico que explique el resultado.",
+    "references": [
+      {
+        "label": "Manual de Codificación CIE-10-ES Diagnósticos, 6.ª edición (2026), p. 313, 18.5 Resultados anormales de pruebas complementarias; A.6.2, p. 44.",
+        "url": "https://www.sanidad.gob.es/estadEstudios/estadisticas/normalizacion/CIE10/2026/ManualCod_CIE_10_ES_Diagn_6_Edic.pdf#page=313"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 66: C",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 67,
+    "text": "¿Cómo se definen en el Reglamento General de Protección de Datos (Reglamento (UE) 2016/679) los \"datos relativos a la salud\"?",
+    "options": [
+      "A) “Toda información sobre una persona física identificada o identificable («el interesado»); se considerará persona física identificable toda persona cuya identidad pueda determinarse, directa o indirectamente, en particular mediante un identificador”.",
+      "B) \"Los datos personales relativos a la salud física o mental de una persona física, incluida la prestación de servicios de atención sanitaria, que revelen información sobre su estado de salud”.",
+      "C) \"Los datos personales relativos a la salud mental de una persona física, incluida la prestación de servicios de atención sanitaria, que revelen información sobre su estado de salud”.",
+      "D) \"Los datos personales relativos a la salud física de una persona física, sin incluir la prestación de servicios de atención sanitaria, que revelen información sobre su estado de salud”."
+    ],
+    "answer": 1,
+    "disabled": false,
+    "explanation": "El artículo 4.15 del Reglamento (UE) 2016/679 (RGPD) define literalmente los 'datos relativos a la salud' como los datos personales relativos a la salud física o mental de una persona física, incluida la prestación de servicios de atención sanitaria, que revelen información sobre su estado de salud.",
+    "references": [
+      {
+        "label": "Reglamento (UE) 2016/679, art. 4.15, Definiciones, datos relativos a la salud.",
+        "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj?locale=es"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 67: B",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 68,
+    "text": "Señale el documento que será exigible en la cumplimentación de la historia clínica cuando se trate de procesos de hospitalización o así se disponga:",
+    "options": [
+      "A) La documentación relativa a la hoja clínico estadística.",
+      "B) La anamnesis y la exploración física.",
+      "C) La evolución.",
+      "D) El informe de anestesia."
+    ],
+    "answer": 3,
+    "disabled": false,
+    "explanation": "La Ley 41/2002, artículo 15.2, letra j), incluye el informe de anestesia entre los documentos exigibles cuando se trate de hospitalización o así se disponga. El párrafo final especifica las letras b), c), i), j), k), l), ñ) y o). La hoja clínicoestadística, la anamnesis y exploración física y la evolución figuran en las letras a), d) y e), respectivamente.",
+    "references": [
+      {
+        "label": "Ley 41/2002, art. 15.2, letra j) y párrafo final.",
+        "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2002-22188#a15"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 68: D",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 69,
+    "text": "Definición de pacientes en lista de espera quirúrgica “CON GARANTÍA”. Señale la respuesta correcta:",
+    "options": [
+      "A) Pacientes inscritos en el Registro de Demanda Quirúrgica, pendientes de una intervención quirúrgica programada y no urgente, afectados por el Decreto 209/2001 de garantía de plazo de respuesta quirúrgica y que mantienen el derecho a la garantía de acudir a la sanidad privada para resolver su problema de salud con cargo a la sanidad pública como establece el Artículo 4. Sistemas de Garantías del Decreto 209/2001.",
+      "B) Pacientes inscritos en el Registro de Demanda Quirúrgica, pendientes de una intervención programada y no urgente, incluida en el Decreto 209/2001 de garantía de plazo de respuesta quirúrgica y que han perdido el derecho a la garantía de plazo máximo, en los términos definidos en el Articulo 5 del Decreto 209/2001.",
+      "C) Son los 71 procedimientos quirúrgicos que se incluyen en la Orden de 20 de diciembre de 2006 por la que se modifican los plazos máximos de respuesta quirúrgica (120 días) para algunos procedimientos incluidos en el Decreto 209/2001, que son los más frecuentes en la lista de espera.",
+      "D) Todas las respuestas anteriores son falsas."
+    ],
+    "answer": 0,
+    "disabled": false,
+    "explanation": "Según el Decreto 209/2001, de 18 de septiembre, por el que se establece la garantía de plazo de respuesta quirúrgica en el SSPA (art. 4), son pacientes 'con garantía' aquellos inscritos en el Registro de Demanda Quirúrgica para una intervención programada no urgente incluida en el decreto que conservan su derecho a ser atendidos en un centro privado con cargo a la sanidad pública si se supera el plazo máximo garantizado.",
+    "references": [
+      {
+        "label": "Decreto 209/2001, art. 4, Sistemas de garantías; glosario SAS, apartado Pacientes con garantía.",
+        "url": "https://www.sspa.juntadeandalucia.es/servicioandaluzdesalud/ciudadania/derechos-y-garantias/tiempos-de-respuesta-asistencial-listas-de-espera/tiempos-de-respuesta-asistencial-datos-anteriores/glosario-de-terminos-mas-frecuentes-del-procedimiento-de-garantia-de-tiempos-de-respuesta-quirurgica"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 69: A",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 70,
+    "text": "¿Qué tipo de documento es el “Documento Nº 4 de la Aplicación para la Gestión de la Demanda y Registro de Demanda Quirúrgica\"?",
+    "options": [
+      "A) Solicitud de Baja.",
+      "B) Solicitud de Inscripción.",
+      "C) Aceptación / Rechazo de Derivación a Centro Concertado o Autoconcertado.",
+      "D) Documento acreditativo de la Garantía."
+    ],
+    "answer": 2,
+    "disabled": false,
+    "explanation": "La plantilla definitiva identifica el documento n.º 4 del circuito de gestión de demanda quirúrgica como aceptación o rechazo de derivación a centro concertado o autoconcertado.",
+    "references": [
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 70, respuesta C. No se ha localizado el manual original de la aplicación para verificar el número del documento.",
+        "url": ""
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 70: C",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 71,
+    "text": "¿El interesado tendrá derecho a rectificación de los datos personales?",
+    "options": [
+      "A) Sí, aportando documentación acreditativa del error.",
+      "B) Sí, sin necesidad de aportar documentación acreditativa.",
+      "C) No se pueden modificar.",
+      "D) Es el gerente del centro el que determina si se rectifica."
+    ],
+    "answer": 0,
+    "disabled": false,
+    "explanation": "El derecho de rectificación está reconocido en el artículo 16 del RGPD. La LOPDGDD exige identificar el dato y la corrección solicitada, aportando documentación justificativa cuando sea necesario. La plantilla elige A; su redacción simplifica esta condición.",
+    "references": [
+      {
+        "label": "LO 3/2018, art. 14, p. 19 del PDF consolidado, y RGPD art. 16. La documentación acreditativa se exige cuando resulte necesaria, no en todos los supuestos.",
+        "url": "https://www.boe.es/buscar/pdf/2018/BOE-A-2018-16673-consolidado.pdf#page=19"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 71: A",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 72,
+    "text": "Señale la respuesta correcta. Si la estancia media esperada (EME) de un hospital es mayor que su estancia media bruta (EM):",
+    "options": [
+      "A) El hospital tiene un consumo de estancias más eficiente que el estándar.",
+      "B) El hospital tiene un consumo de estancias menos eficiente que el estándar.",
+      "C) El hospital tiene pacientes más complejos que los del estándar.",
+      "D) El hospital tiene pacientes menos complejos que los del estándar"
+    ],
+    "answer": 0,
+    "disabled": false,
+    "explanation": "El Índice de Utilización de Estancias (IUE = Estancia Media Bruta / Estancia Media Esperada) evalúa la eficiencia en la gestión de camas ajustada por casuística. Si la Estancia Media Esperada (EME) es mayor que la Estancia Media Bruta (EM), el IUE es menor de 1, lo que indica que el hospital consume menos estancias de las esperadas y, por tanto, es más eficiente que el estándar.",
+    "references": [
+      {
+        "label": "SAS, Datos e indicadores GRD 2012, p. 10, Estancia Media Esperada e Índice de Utilización de Estancias.",
+        "url": "https://www.sspa.juntadeandalucia.es/servicioandaluzdesalud/sites/default/files/sincfiles/wsas-media-pdf_publicacion/2020/2012_GRD.pdf#page=10"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 72: A",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 73,
+    "text": "Sobre la variable del fichero CMBD \"16. Fecha-hora de ingreso o contacto\" (abreviatura FECING), podemos afirmar:",
+    "options": [
+      "A) Esta variable contendrá una secuencia de 12 números con un espacio entre los ocho primeros correspondientes a la fecha y los cuatro últimos correspondientes a la hora ddmmaaaa hhmm.",
+      "B) Cuando un paciente hospitalizado provenga directamente de HDQ, HDM o de Urgencias, en el registro del CMBD de hospitalización se consignará como fecha del ingreso aquella en la que el paciente contactó con el ámbito de procedencia.",
+      "C) Longitud del campo: 13 dígitos.",
+      "D) Todas las respuestas anteriores son correctas."
+    ],
+    "answer": 3,
+    "disabled": false,
+    "explanation": "Según el Manual de Definiciones y Estructura del fichero CMBD de Andalucía / RAE-CMBD, la variable '16. Fecha-hora de ingreso o contacto (FECING)' tiene una longitud de 13 caracteres (12 dígitos en formato ddmmaaaa hhmm más un espacio separador) y, cuando el paciente ingresa procedente de Urgencias, HDQ o HDM, debe consignarse la fecha-hora de contacto inicial en ese ámbito de procedencia.",
+    "references": [
+      {
+        "label": "SAS, Manual de instrucciones CMBD 2020, p. 21, variable 16, Fecha-hora de ingreso o contacto (FECING).",
+        "url": "https://www.sspa.juntadeandalucia.es/servicioandaluzdesalud/sites/default/files/sincfiles/wsas-media-pdf_publicacion/2020/manual_instrucciones_cmbd_2020.pdf#page=21"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 73: D",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 74,
+    "text": "¿Qué indica tener un case-mix con valor 1?",
+    "options": [
+      "A) Que la complejidad media de los enfermos atendidos es un 10% menor que la del estándar.",
+      "B) Que la estancia media de los enfermos atendidos se ajusta a los requisitos de funcionamiento.",
+      "C) Que la complejidad media de los enfermos atendidos es la misma que la de un GRD cuyo peso sea 1.",
+      "D) Que la estancia media del hospital ajustada a la casuística del estándar es 1."
+    ],
+    "answer": 2,
+    "disabled": false,
+    "explanation": "El índice case-mix basado en pesos de los GRD es el peso medio de los episodios atendidos: suma de los pesos de todos los GRD dividida por el número de altas. Un valor de 1 significa que el peso medio equivale al de un GRD cuyo peso relativo sea 1. No debe confundirse con el índice de estancias ni asumirse que cualquier patrón de comparación tiene necesariamente peso medio 1.",
+    "references": [
+      {
+        "label": "SAS, Memoria Hospital Universitario Reina Sofía 2006, p. 61 del PDF, Definiciones de indicadores del CMBD, Índice Case-Mix en Pesos.",
+        "url": "https://www.sspa.juntadeandalucia.es/servicioandaluzdesalud/hrs3/fileadmin/user_upload/area_gerencia/unidad_comunicacion/memoria_2006/memoria2006_1.pdf#page=61"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 74: C",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 75,
+    "text": "En referencia a la Estrategia para la Seguridad del Paciente de Sistema Sanitario Público de Andalucía, señale la respuesta FALSA:",
+    "options": [
+      "A) Se diferencian 6 áreas clave, 14 objetivos generales y 37 objetivos específicos.",
+      "B) La comunicación se considera un elemento esencial para la implantación de la Estrategia.",
+      "C) Se centra exclusivamente en minimizar riesgos en los servicios asistenciales.",
+      "D) La Estrategia responde a un proceso planificado, participativo y multidisciplinar"
+    ],
+    "answer": 2,
+    "disabled": false,
+    "explanation": "La Estrategia para la Seguridad del Paciente del SSPA es un proceso planificado, participativo y multidisciplinar (estructurado en 6 áreas clave, 14 objetivos generales y 37 objetivos específicos, con la comunicación como eje esencial) que abarca todo el sistema sanitario (asistencia, gestión, soporte y participación ciudadana), por lo que afirmar que se centra exclusivamente en los servicios asistenciales (C) es falso.",
+    "references": [
+      {
+        "label": "Junta de Andalucía, Estrategia para la Seguridad del Paciente del SSPA, p. 17 del PDF, Áreas claves de la ESSPA.",
+        "url": "https://www.juntadeandalucia.es/export/drupaljda/EstrategiaISeguridadPaciente_v5.pdf#page=17"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 75: C",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 151,
+    "text": "La realización de un test de sangre oculta en heces a la población de 50 a 69 años, como cribado para la detección temprana del cáncer de colon-recto, es una medida:",
+    "options": [
+      "A) De prevención terciaria.",
+      "B) De prevención secundaria.",
+      "C) De prevención primaria.",
+      "D) De prevención cuaternaria."
+    ],
+    "answer": 1,
+    "disabled": false,
+    "explanation": "El cribado poblacional de cáncer colorrectal mediante test de sangre oculta en heces (50-69 años) es una medida de prevención secundaria, ya que busca la detección precoz de la enfermedad en fase asintomática o premaligna para instaurar tratamiento temprano y mejorar el pronóstico (la primaria previene la aparición, la terciaria reduce secuelas y la cuaternaria evita el sobrediagnóstico/iatrogenia).",
+    "references": [
+      {
+        "label": "Ministerio de Sanidad, Cribado de cáncer colorrectal, información general, apartado programas poblacionales; Orden SSI/2065/2014, anexo II, 3.3.2.3.",
+        "url": "https://www.sanidad.gob.es/areas/promocionPrevencion/cribado/cribadoCancer/cancerColon/infoGeneral.htm"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 151: B",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 152,
+    "text": "Sobre la base de datos bibliográficos \"CUIDEN CITACION\", todas las afirmaciones siguientes son ciertas, EXCEPTO:",
+    "options": [
+      "A) Incluye producción científica sobre Cuidados de Salud en el espacio científico Iberoamericano.",
+      "B) El editor es la Fundación Fudex.",
+      "C) Las tablas de Cuiden Citación contienen información de las revistas con Repercusión o Impacto Bibliométrico que han sido analizadas como revistas Fuente por el Grupo de Estudios Documentales de la Fundación.",
+      "D) Utiliza cuatro criterios para su selección: que estén incluidas en la base de datos CUIDEN; que tengan una repercusión inmediata distinta de 0 en estudios anteriores; que tengan un mínimo de citas en análisis anteriores al año de estudio (punto de corte variable en función del volumen total de citas generado en cada periodo; que cumpliendo o no con los requisitos anteriores fueran revistas fuente en análisis previos."
+    ],
+    "answer": null,
+    "disabled": true,
+    "explanation": "Anulada por la plantilla definitiva. CUIDEN Citación es un recurso bibliométrico de la Fundación Index. Aunque el examen original menciona B, la anulación elimina cualquier respuesta puntuable.",
+    "references": [
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 152: ANULADA.",
+        "url": ""
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 152: ANULADA",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "number": 153,
+    "text": "¿Cómo se codifica con CIE-10-ES Procedimientos la exanguinotransfusión en un recién nacido con sangre total reconstituida?",
+    "options": [
+      "A) Transfusión vena central de sangre total, no autólogo, abordaje percutáneo.",
+      "B) Inserción vena cava inferior, abordaje percutáneo, dispositivo de infusión, vía vena umbilical + Transfusión vena central de sangre total, no autólogo, abordaje percutáneo.",
+      "C) Drenaje vena cava inferior, abordaje percutáneo + Transfusión en vena central de sangre total, no autólogo, abordaje percutáneo.",
+      "D) Inserción vena cava inferior, abordaje percutáneo, dispositivo de infusión, vía vena umbilical + Transfusión vena central de sangre total, no autólogo, abordaje percutáneo + Drenaje vena cava inferior, abordaje percutáneo."
+    ],
+    "answer": 2,
+    "disabled": false,
+    "explanation": "La exanguinotransfusión requiere extraer sangre del recién nacido y reemplazarla por sangre reconstituida. El Cuaderno n.º 13 indica dos códigos: 06903ZZ (drenaje de vena cava inferior, abordaje percutáneo) y 30243H1 (transfusión en vena central de sangre total no autóloga, abordaje percutáneo). En el caso descrito no se añade un código independiente de inserción del catéter.",
+    "references": [
+      {
+        "label": "Cuaderno CIE-10-ES n.º 13 (1.er semestre 2022), pregunta 30, Exanguinotransfusión, pp. 35-36, códigos 06903ZZ y 30243H1.",
+        "url": "https://vsf-iwsold-pro-portal.sanidad.gob.es/eu/estadEstudios/estadisticas/normalizacion/CIE10/2022/2022_Cuaderno_N13_Preguntas_a_la_Unidad.pdf#page=36"
+      },
+      {
+        "label": "Plantilla definitiva SAS, p. 1, pregunta 153: C",
+        "url": ""
+      }
+    ]
+  }
+];
+
+
+    // --- FUNCIONES ---
+
+    /**
+     * Función para barajar (mezclar aleatoriamente) los elementos de un array.
+     * Utiliza el algoritmo Fisher–Yates (también conocido como Knuth Shuffle).
+     * @param {Array} array - El array que se va a barajar.
+     * @returns {Array} El mismo array con los elementos barajados.
+     */
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+          // Elige un índice aleatorio desde 0 hasta i (incluido)
+          const j = Math.floor(Math.random() * (i + 1));
+          // Intercambia el elemento actual (i) con el elemento del índice aleatorio (j)
+          [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    /**
+     * Guarda el estado actual del examen (preguntas respondidas, puntuación)
+     * en el localStorage del navegador.
+     */
+    function saveProgress() {
+        // Filtra solo las preguntas activas (no deshabilitadas) para guardar su estado
+        const questionsToSave = activeQuestions.map(q => ({
+            originalIndex: q.originalIndex, // Índice original para identificación
+            answered: q.answered,          // Si la pregunta fue respondida
+            selectedAnswer: q.userAnswer,  // La respuesta seleccionada por el usuario
+            isCorrect: q.isCorrect         // Si la respuesta fue correcta
+        }));
+
+        // Crea un objeto con el estado a guardar
+        const state = {
+            correctAnswersCount: correctCount,       // Contador de correctas
+            incorrectAnswersCount: incorrectCount,   // Contador de incorrectas
+            answeredQuestionsCount: answeredCount,   // Contador de respondidas
+            totalActiveQuestions,                    // Total de preguntas activas en esta sesión
+            activeQuestions: questionsToSave         // Estado de las preguntas activas
+        };
+        try {
+            // Convierte el estado a JSON y lo guarda en localStorage
+            localStorage.setItem(progressKey, JSON.stringify(state));
+        } catch (e) {
+            console.error("Error guardando progreso en localStorage:", e);
+            // Podría ocurrir si localStorage está lleno o deshabilitado
+        }
+    }
+
+
+    /**
+     * Carga el estado del examen previamente guardado desde localStorage.
+     * @returns {Object|null} El objeto de estado guardado o null si no hay progreso guardado o hay un error.
+     */
+    function loadProgress() {
+        const savedState = localStorage.getItem(progressKey);
+        if (savedState) {
+            try {
+                // Intenta parsear el JSON guardado
+                return JSON.parse(savedState);
+            } catch (e) {
+                console.error("Error parseando progreso guardado:", e);
+                // Si hay error al parsear, elimina la entrada corrupta
+                localStorage.removeItem(progressKey);
+                return null;
+            }
+        }
+        return null; // No hay progreso guardado
+    }
+
+    /**
+     * Muestra la vista principal del examen (preguntas, barra de progreso)
+     * y oculta la pantalla de inicio.
+     */
+    function showExamView() {
+        startScreen.classList.add('hidden'); // Oculta pantalla de inicio
+        examHeader.classList.remove('hidden'); // Muestra encabezado
+        progressScoreBar.classList.remove('hidden'); // Muestra barra de progreso
+        mainContainer.classList.remove('hidden'); // Muestra contenedor de preguntas
+        footer.classList.remove('hidden'); // Muestra pie de página
+        document.body.classList.add('exam-active'); // Añade clase al body para estilos específicos (padding-top)
+        document.body.style.justifyContent = 'flex-start'; // Alinea contenido arriba
+    }
+
+    /**
+     * Muestra la pantalla de inicio y oculta la vista del examen.
+     */
+    function showStartScreen() {
+        startScreen.classList.remove('hidden'); // Muestra pantalla de inicio
+        examHeader.classList.add('hidden'); // Oculta encabezado
+        progressScoreBar.classList.add('hidden'); // Oculta barra de progreso
+        mainContainer.classList.add('hidden'); // Oculta contenedor de preguntas
+        footer.classList.add('hidden'); // Oculta pie de página
+        document.body.classList.remove('exam-active'); // Quita clase del body
+        document.body.style.justifyContent = 'center'; // Centra contenido (pantalla inicio)
+        document.body.style.paddingTop = '0'; // Resetea padding-top
+    }
+
+
+    /**
+     * Renderiza (dibuja) una única tarjeta de pregunta en el HTML.
+     * @param {Object} q - El objeto de datos de la pregunta.
+     * @param {number} index - El índice de la pregunta en el array `activeQuestions`.
+     * @param {boolean} [isResuming=false] - Indica si se está reanudando un examen (para restaurar estado).
+     */
+    function renderSingleQuestion(q, index, isResuming = false) {
+        const questionIndex = q.originalIndex; // ID único de la pregunta
+        // Crea el div contenedor de la tarjeta
+        const qDiv = document.createElement("div");
+        qDiv.className = "question-card";
+        qDiv.id = "q-" + questionIndex; // Asigna un ID único al div
+        qDiv.setAttribute('data-valid-question', !q.disabled); // Marca si es válida
+        qDiv.setAttribute('data-answered', isResuming ? q.answered : 'false'); // Marca si ya está respondida
+
+        // Crea el párrafo para el enunciado
+        const p = document.createElement("p");
+        // MODIFICADO: Muestra solo el enunciado, sin número
+        const strong = document.createElement("strong"); strong.textContent = q.enunciado; p.appendChild(strong);
+        qDiv.appendChild(p);
+
+        // Si la pregunta está anulada (disabled)
+        if (q.disabled) {
+            const annulledMsg = document.createElement("div");
+            annulledMsg.className = "annulled";
+            annulledMsg.textContent = "Esta pregunta ha sido anulada.";
+            qDiv.appendChild(annulledMsg);
+        } else { // Si la pregunta es válida
+            // Crea el div contenedor de las opciones
+            const optionsDiv = document.createElement("div");
+            optionsDiv.className = "options";
+
+            // Ordena las letras de las opciones (A, B, C, D)
+            const sortedLetters = Object.keys(q.options).sort();
+            let correctButtonElement = null; // Para referencia futura (no usado actualmente)
+
+            // Itera sobre cada opción para crear su botón
+            sortedLetters.forEach(letter => {
+                const optionText = q.options[letter];
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.dataset.letter = letter; // Guarda la letra en el dataset
+
+                // Icono (para check/cross) y texto de la opción
+                const iconSpan = document.createElement("span");
+                iconSpan.className = "icon";
+                const textSpan = document.createElement("span");
+                textSpan.textContent = `(${letter}) ${optionText}`; // Formato (A) Texto opción
+
+                btn.appendChild(iconSpan);
+                btn.appendChild(textSpan);
+
+                // Comprueba si el botón debe estar deshabilitado (al reanudar una pregunta ya respondida)
+                const isDisabled = isResuming && q.answered;
+                btn.disabled = isDisabled;
+
+                // Si está deshabilitado (reanudar), aplica estilos de correcta/incorrecta
+                if (isDisabled) {
+                    btn.classList.add('disabled'); // Clase genérica para deshabilitado
+                    if (q.userAnswer === letter) { // Si esta fue la opción seleccionada
+                        if (q.isCorrect) {
+                            btn.classList.add('correct'); // Marca como correcta
+                        } else {
+                            btn.classList.add('incorrect'); // Marca como incorrecta
+                        }
+                    }
+                    // Si no fue correcta y esta es la respuesta correcta, la resalta
+                    if (!q.isCorrect && letter === q.correctAnswer) {
+                        btn.classList.add('show-correct');
+                    }
+                } else {
+                    // Si no está deshabilitado, asigna el manejador de click
+                    btn.onclick = () => handleOptionClick(q, letter, optionsDiv);
+                }
+
+                // Guarda referencia al botón correcto (no usado actualmente)
+                if (letter === q.correctAnswer) {
+                    correctButtonElement = btn;
+                }
+
+                optionsDiv.appendChild(btn); // Añade el botón al div de opciones
+            });
+
+            qDiv.appendChild(optionsDiv); // Añade el div de opciones a la tarjeta
+
+            // Crea el div para la explicación (oculto por defecto)
+            const explanationDiv = document.createElement("div");
+            explanationDiv.className = "explanation";
+            const label = document.createElement("strong"); label.textContent = "Explicación:"; explanationDiv.append(label, document.createTextNode(q.explanation));
+            const sources = document.createElement('div');
+            sources.className = 'question-sources';
+            const sourceTitle = document.createElement('strong');
+            sourceTitle.textContent = 'Fuentes y localización';
+            sources.appendChild(sourceTitle);
+            const list = document.createElement('ul');
+            q.references.forEach(ref => {
+                const li = document.createElement('li');
+                if (ref.url) {
+                    const a = document.createElement('a');
+                    a.href = ref.url;
+                    a.target = '_blank';
+                    a.rel = 'noopener noreferrer';
+                    a.textContent = ref.label;
+                    li.appendChild(a);
+                } else {
+                    li.textContent = ref.label;
+                }
+                list.appendChild(li);
+            });
+            sources.appendChild(list);
+            explanationDiv.appendChild(sources);
+             // Si se está reanudando, ya fue respondida y tiene explicación, la muestra
+             if (isResuming && q.answered && q.explanation && q.explanation !== "Explicación pendiente.") {
+                 explanationDiv.style.display = 'block';
+             }
+            qDiv.appendChild(explanationDiv); // Añade la explicación a la tarjeta
+        }
+
+        quizContainer.appendChild(qDiv); // Añade la tarjeta completa al contenedor del quiz
+    }
+
+     /**
+      * Renderiza todas las preguntas activas en el contenedor del examen.
+      * Limpia el contenedor antes de añadir las nuevas preguntas.
+      * @param {boolean} [isResuming=false] - Indica si se está reanudando.
+      */
+     function renderActiveQuestions(isResuming = false) {
+        quizContainer.innerHTML = ''; // Limpiar contenedor del quiz
+        // Itera sobre las preguntas activas y renderiza cada una
+        activeQuestions.forEach((q, index) => {
+            renderSingleQuestion(q, index, isResuming);
+        });
+     }
+
+
+    /**
+     * Actualiza los contadores de puntuación y progreso en la barra fija superior.
+     */
+    function actualizarContadorFijo() {
+        correctCountSpan.textContent = correctCount;
+        incorrectCountSpan.textContent = incorrectCount;
+        answeredCountSpan.textContent = answeredCount;
+        totalQuestionsSpan.textContent = totalActiveQuestions; // Muestra el total de preguntas activas
+        const pending = totalActiveQuestions - answeredCount; // Calcula pendientes
+        contadorPendientesSpan.textContent = pending; // Actualiza el contador de pendientes
+
+        // Habilita/deshabilita el enlace para ir a pendientes
+        if (pendingLink) {
+            pendingLink.classList.toggle('disabled', pending === 0); // Deshabilita si no hay pendientes
+        }
+    }
+
+    /**
+     * Maneja el evento de click en un botón de opción de respuesta.
+     * @param {Object} questionData - Los datos de la pregunta respondida.
+     * @param {string} selectedAnswer - La letra de la opción seleccionada (A, B, C, D).
+     * @param {HTMLElement} optionsDiv - El div que contiene los botones de opción.
+     */
+    function handleOptionClick(questionData, selectedAnswer, optionsDiv) {
+        // Si la pregunta no existe o ya fue respondida, no hace nada
+        if (!questionData || questionData.answered) return;
+
+        const questionCard = optionsDiv.closest('.question-card'); // Obtiene la tarjeta contenedora
+        const questionIndex = questionData.originalIndex; // ID de la pregunta
+        const correctAnswer = questionData.correctAnswer; // Letra de la respuesta correcta
+        const explanationDiv = questionCard.querySelector('.explanation'); // Div de la explicación
+        const allButtons = optionsDiv.querySelectorAll("button"); // Todos los botones de opción
+        const selectedButton = optionsDiv.querySelector(`button[data-letter="${selectedAnswer}"]`); // Botón seleccionado
+        const correctButton = optionsDiv.querySelector(`button[data-letter="${correctAnswer}"]`); // Botón correcto
+
+        // Marca la pregunta como respondida
+        questionData.answered = true;
+        questionData.userAnswer = selectedAnswer; // Guarda la respuesta del usuario
+        answeredCount++; // Incrementa el contador de respondidas
+        userSelections[questionIndex] = selectedAnswer; // Guarda selección para posible revisión
+
+        // Deshabilita todos los botones de esta pregunta
+        allButtons.forEach(b => b.disabled = true);
+        questionCard.setAttribute('data-answered', 'true'); // Marca la tarjeta como respondida
+
+        // Comprueba si la respuesta es correcta
+        if (selectedAnswer === correctAnswer) {
+            questionData.isCorrect = true; // Marca como correcta en los datos
+            correctCount++; // Incrementa contador de correctas
+            if(selectedButton) selectedButton.classList.add('correct'); // Añade clase CSS 'correct'
+        } else {
+            questionData.isCorrect = false; // Marca como incorrecta en los datos
+            incorrectCount++; // Incrementa contador de incorrectas
+            if(selectedButton) selectedButton.classList.add('incorrect'); // Añade clase CSS 'incorrect'
+            if (correctButton) correctButton.classList.add('show-correct'); // Muestra cuál era la correcta
+        }
+
+        // Muestra la explicación si existe
+        if (explanationDiv && questionData.explanation && questionData.explanation !== "Explicación pendiente.") {
+             explanationDiv.style.display = 'block';
+        }
+
+        actualizarContadorFijo(); // Actualiza la barra de progreso/puntuación
+        saveProgress(); // Guarda el progreso actual en localStorage
+
+        // Si se han respondido todas las preguntas activas
+        if (answeredCount === totalActiveQuestions) {
+            setTimeout(mostrarResultadosFinales, 500); // Muestra resultados tras un breve retardo
+            localStorage.removeItem(progressKey); // Limpia el progreso guardado al finalizar
+        }
+    }
+
+
+    /**
+     * Muestra el modal con los resultados finales del examen.
+     */
+    function mostrarResultadosFinales() {
+        const finalScore = calculateScore(); // Calcula la puntuación
+        // Actualiza los elementos del modal con los resultados
+        modalCorrectCountSpan.textContent = correctCount;
+        modalIncorrectCountSpan.textContent = incorrectCount;
+        modalFinalScoreSpan.textContent = finalScore;
+        resultsModalOverlay.style.display = 'flex'; // Muestra el modal
+    }
+
+     /**
+      * Cierra el modal de resultados.
+      */
+    function closeResultsModal() {
+        resultsModalOverlay.style.display = 'none'; // Oculta el modal
+    }
+
+    /**
+     * Reinicia el test (actualmente recarga la página).
+     * Elimina el progreso guardado.
+     */
+    function reiniciarQuiz() {
+        localStorage.removeItem(progressKey); // Elimina progreso
+        window.location.reload(); // Recarga la página
+    }
+
+     /**
+      * Función placeholder para un futuro modo revisión.
+      */
+     function mostrarRevision() {
+        console.log("Modo revisión no implementado en esta versión.");
+        closeResultsModal(); // Cierra el modal de resultados
+     }
+
+    /**
+     * Encuentra la siguiente pregunta pendiente de responder y se desplaza
+     * suavemente hasta ella, resaltándola brevemente.
+     * @param {Event} event - El evento de click (del enlace 'Pendientes').
+     */
+    function findAndScrollToNextPending(event) {
+        event.preventDefault(); // Evita el comportamiento por defecto del enlace (#)
+        // Busca la primera pregunta activa que no esté respondida ni deshabilitada
+        const nextPendingQuestion = activeQuestions.find(q => !q.answered && !q.disabled);
+        if (nextPendingQuestion) {
+            // Obtiene el elemento HTML de la pregunta por su ID
+            const element = document.getElementById('q-' + nextPendingQuestion.originalIndex);
+            if (element) {
+                // Desplaza la vista hasta el elemento
+                element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                // Resalta la tarjeta temporalmente
+                element.style.outline = '3px solid var(--sas-green-medium)'; // Usa un color visible
+                setTimeout(() => { element.style.outline = '0px solid transparent'; }, 1500); // Quita el resaltado
+            }
+        }
+    }
+
+     /**
+      * Inicia un nuevo examen desde cero.
+      * Selecciona todas las preguntas válidas, las baraja y las renderiza.
+      */
+     function startExam() {
+        // Filtra las preguntas deshabilitadas para obtener las activas
+        activeQuestions = allParsedQuestions.filter(q => !q.disabled);
+        // Baraja las preguntas activas
+        shuffle(activeQuestions);
+        totalActiveQuestions = activeQuestions.length; // Guarda el número total
+
+        // Reinicia contadores y estado
+        correctCount = 0;
+        incorrectCount = 0;
+        answeredCount = 0;
+        userSelections = {};
+        localStorage.removeItem(progressKey); // Limpia cualquier progreso anterior
+
+        // Resetea el estado 'answered' de todas las preguntas activas
+        activeQuestions.forEach(q => {
+            q.answered = false;
+            q.userAnswer = null;
+            q.isCorrect = null;
+        });
+
+        renderActiveQuestions(false); // Renderiza las preguntas (sin restaurar estado)
+        actualizarContadorFijo(); // Actualiza contadores a cero
+        showExamView(); // Muestra la vista del examen
+        saveProgress(); // Guarda el estado inicial (0 respondidas)
+     }
+
+     /**
+      * Reanuda un examen previamente guardado en localStorage.
+      */
+     function resumeExam() {
+         const savedState = loadProgress(); // Carga el estado guardado
+         if (!savedState) {
+             alert("No se encontró progreso guardado o está corrupto.");
+             localStorage.removeItem(progressKey); // Limpia si está corrupto
+             showStartScreen(); // Vuelve a la pantalla de inicio
+             return;
+         }
+
+         // Restaura los contadores desde el estado guardado
+         correctCount = savedState.correctAnswersCount;
+         incorrectCount = savedState.incorrectAnswersCount;
+         answeredCount = savedState.answeredQuestionsCount;
+         totalActiveQuestions = savedState.totalActiveQuestions;
+
+         // Crea un mapa para acceder rápidamente al estado guardado de cada pregunta por su índice original
+         const savedQuestionsMap = new Map(savedState.activeQuestions.map(q => [q.originalIndex, q]));
+
+         // Filtra las preguntas originales (allParsedQuestions) para obtener solo las activas
+         // que estaban en la sesión guardada, y restaura su estado (answered, userAnswer, isCorrect).
+         // Mantiene el orden original de allParsedQuestions antes de barajar de nuevo.
+         activeQuestions = allParsedQuestions
+             .filter(q => !q.disabled && savedQuestionsMap.has(q.originalIndex))
+             .map(q => {
+                 const savedQ = savedQuestionsMap.get(q.originalIndex);
+                 return { ...q, // Copia las propiedades originales (enunciado, opciones, etc.)
+                          answered: savedQ.answered,
+                          userAnswer: savedQ.selectedAnswer, // Restaura la respuesta del usuario
+                          isCorrect: savedQ.isCorrect };     // Restaura si fue correcta
+             });
+
+        // Baraja las preguntas activas restauradas para que el orden sea diferente al continuar
+        shuffle(activeQuestions);
+
+
+         // Reconstruye el objeto userSelections (no estrictamente necesario si no hay modo revisión)
+         userSelections = {};
+         activeQuestions.forEach(q => {
+             if(q.answered && q.userAnswer !== null) {
+                 userSelections[q.originalIndex] = q.userAnswer;
+             }
+         });
+
+         // Comprobación de consistencia (por si las preguntas originales cambiaron)
+         if(activeQuestions.length !== totalActiveQuestions) {
+             console.warn("Discrepancia en el número de preguntas al reanudar. Puede que el contenido haya cambiado. Se continuará con las preguntas encontradas.");
+             totalActiveQuestions = activeQuestions.length; // Ajusta el total
+         }
+
+         renderActiveQuestions(true); // Renderiza las preguntas restaurando su estado (correcta/incorrecta)
+         actualizarContadorFijo(); // Actualiza los contadores
+         showExamView(); // Muestra la vista del examen
+     }
+
+     /**
+      * Calcula la puntuación final basada en correctas e incorrectas.
+      * @returns {string} La puntuación final formateada a dos decimales.
+      */
+     function calculateScore() {
+        if (totalActiveQuestions === 0) return "0.00"; // Evita división por cero
+
+        // Define la puntuación y penalización (ajustar según reglas específicas del examen)
+        // Ejemplo: Puntuación sobre 100, penalización de 1/4 por error
+        pointsPerCorrect = 100 / totalActiveQuestions;
+        penaltyPerIncorrect = pointsPerCorrect / 4; // Ajustar si la penalización es diferente (e.g., /3)
+
+        // Calcula la puntuación bruta
+        const rawScore = (correctCount * pointsPerCorrect) - (incorrectCount * penaltyPerIncorrect);
+        // Asegura que la puntuación no sea negativa y la formatea
+        return Math.max(0, rawScore).toFixed(2);
+    }
+
+
+    // --- Inicialización de la Aplicación ---
+    /**
+     * Función principal que inicializa la aplicación del cuestionario.
+     * Se ejecuta cuando el DOM está completamente cargado.
+     */
+    function initializeApp() {
+        parseQuestions(); // Carga y procesa las preguntas desde `questionsData`
+        // NO barajamos aquí `allParsedQuestions` directamente. Se barajarán las `activeQuestions` en startExam o resumeExam.
+
+        const savedProgress = loadProgress(); // Intenta cargar progreso guardado
+
+        // Si hay progreso guardado y contiene preguntas activas
+        if (savedProgress && savedProgress.activeQuestions && savedProgress.activeQuestions.length > 0) {
+            resumePrompt.classList.remove('hidden'); // Muestra mensaje de reanudar
+            resumeButton.classList.remove('hidden'); // Muestra botón de reanudar
+            resumeButton.onclick = resumeExam; // Asigna la función de reanudar al botón
+        } else {
+            // Si no hay progreso válido, oculta las opciones de reanudar
+            resumePrompt.classList.add('hidden');
+            resumeButton.classList.add('hidden');
+             // Limpia cualquier dato inválido o vacío de localStorage
+             if (savedProgress) {
+                localStorage.removeItem(progressKey);
+            }
+        }
+
+        // Asigna la función de empezar nuevo examen al botón correspondiente
+        startButton.onclick = startExam;
+
+        // Asigna la función de cerrar al botón del modal de resultados
+        resultsModalOverlay.querySelector('.modal-close-btn').onclick = closeResultsModal;
+
+        // Añade el listener al enlace para navegar a preguntas pendientes
+        if (pendingLink) {
+            pendingLink.addEventListener('click', findAndScrollToNextPending);
+        }
+
+        // Muestra la pantalla de inicio por defecto
+        showStartScreen();
+    }
+
+    /**
+     * Parsea el array `questionsData` para crear el array `allParsedQuestions`
+     * con un formato estandarizado para cada pregunta.
+     * Extrae enunciado, opciones, respuesta correcta y explicación.
+     */
+    function parseQuestions() {
+        allParsedQuestions = []; // Limpia el array antes de parsear
+        questionsData.forEach((qData, index) => {
+            // El texto de la pregunta ya no tiene número, se usa directamente
+            const enunciado = qData.text.trim();
+            const options = {}; // Objeto para guardar las opciones { A: "texto", B: "texto", ... }
+            let optionCount = 0;
+            const optionLetters = ['A', 'B', 'C', 'D']; // Asume este orden si no hay letra explícita
+
+            // Procesa cada opción del array de opciones
+            qData.options.forEach((optText, optIndex) => {
+                // Intenta extraer la letra (A, B, C, D) del principio del texto de la opción
+                const letterMatch = optText.match(/^\s*([A-D])\)\s*/i);
+                // Usa la letra extraída o la letra correspondiente al índice si no se encuentra
+                const letter = letterMatch ? letterMatch[1].toUpperCase() : optionLetters[optIndex];
+                // Limpia el texto de la opción quitando la letra y el paréntesis inicial
+                const text = letterMatch ? optText.replace(/^\s*[A-D]\)\s*/i, '').trim() : optText.trim();
+                if (letter) {
+                    options[letter] = text; // Guarda la opción en el objeto `options`
+                    optionCount++;
+                }
+            });
+
+            // Determina la letra de la respuesta correcta a partir del índice `answer`
+            const correctAnswer = Number.isInteger(qData.answer) && qData.answer >= 0 && qData.answer < optionLetters.length
+                                    ? optionLetters[qData.answer]
+                                    : null; // Si `answer` no es válido, la respuesta es null
+
+            const isDisabled = qData.disabled || false; // Comprueba si la pregunta está marcada como anulada
+            const explanation = qData.explanation || 'Explicación pendiente.'; // Obtiene la explicación
+
+            // Añade la pregunta parseada al array si tiene enunciado, opciones y respuesta correcta
+            if (enunciado && optionCount === 4 && (correctAnswer !== null || isDisabled)) {
+                 allParsedQuestions.push({
+                    originalIndex: index, // Índice original como ID único
+                    // questionNumber: ya no se guarda
+                    enunciado: enunciado,
+                    options: options,
+                    correctAnswer: correctAnswer,
+                    answered: false, // Estado inicial: no respondida
+                    userAnswer: null, // Estado inicial: sin respuesta de usuario
+                    isCorrect: null, // Estado inicial: sin determinar si es correcta
+                    disabled: isDisabled, // Si está anulada
+                    explanation: explanation, // Texto de la explicación
+                    references: qData.references
+                 });
+            } else {
+                 // Advierte si una pregunta no se pudo parsear correctamente
+                 console.warn(`Pregunta con índice ${index} ignorada: formato inválido, falta respuesta correcta o está anulada sin marcar explícitamente.`);
+            }
+        });
+        // Mensaje de log indicando cuántas preguntas se parsearon
+        console.log(`Parseo finalizado (desde array). Total de preguntas parseadas: ${allParsedQuestions.length}`);
+         // Error crítico si no se parsea ninguna pregunta
+         if (allParsedQuestions.length === 0) {
+             console.error("Error Crítico: No se parseó ninguna pregunta desde el array.");
+             quizContainer.innerHTML = "<p style='color: red; font-weight: bold;'>Error: No se pudieron cargar las preguntas.</p>";
+         }
+    }
+
+
+    // --- Ejecutar Inicialización ---
+    // Añade un listener para ejecutar `initializeApp` cuando el contenido del DOM esté listo
+    document.addEventListener('DOMContentLoaded', initializeApp);
+
+  </script>
+
+</body>
+</html>
