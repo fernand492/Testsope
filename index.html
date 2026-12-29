@@ -241,6 +241,17 @@
       .install-dialog { padding: 21px; }
     }
     @media (prefers-reduced-motion: reduce) { .install-app { transition: none; } }
+    .install-dialog { max-height: calc(100dvh - 32px); overflow-y: auto; }
+    .install-platform { padding: 12px 0; border-top: 1px solid var(--line); }
+    .install-platform:first-of-type { border-top: 0; padding-top: 0; }
+    .install-platform h3 { display: flex; align-items: center; gap: 8px; color: var(--ink); margin: 0 0 8px; }
+    .install-platform h3 .material-symbols-outlined { color: var(--green); }
+    .install-platform ol { margin-bottom: 0; }
+    .install-platform summary { cursor: pointer; font-weight: 700; }
+    .install-desktop[open] summary { margin-bottom: 8px; }
+    .install-now { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 12px; margin-bottom: 18px; border: 0; border-radius: 12px; background: #086c57; color: white; font-weight: 700; cursor: pointer; }
+    .install-now[hidden] { display: none; }
+    .install-now:hover { background: #104a43; }
   </style>
 </head>
 <body>
@@ -285,9 +296,35 @@
       </div>
     </div>
     <div class="install-steps">
-      <h3 id="plataforma-instalar">Instrucciones</h3>
-      <ol id="pasos-instalar"></ol>
-      <p class="install-tip" id="ayuda-instalar" hidden>Si has abierto el enlace desde WhatsApp u otra aplicación, ábrelo primero en el navegador de tu dispositivo.</p>
+      <button type="button" class="install-now" id="instalar-ahora" hidden>
+        <span class="material-symbols-outlined" aria-hidden="true">install_mobile</span>
+        Instalar ahora
+      </button>
+      <section class="install-platform" aria-labelledby="instalar-android">
+        <h3 id="instalar-android"><span class="material-symbols-outlined" aria-hidden="true">android</span> Android</h3>
+        <ol>
+          <li>Abre esta web en Chrome.</li>
+          <li>Pulsa los tres puntos del menú y selecciona «Instalar aplicación» o «Añadir a pantalla de inicio».</li>
+          <li>Confirma para crear el icono.</li>
+        </ol>
+      </section>
+      <section class="install-platform" aria-labelledby="instalar-iphone">
+        <h3 id="instalar-iphone"><span class="material-symbols-outlined" aria-hidden="true">phone_iphone</span> iPhone o iPad</h3>
+        <ol>
+          <li>Abre esta web en Safari y pulsa Compartir.</li>
+          <li>Selecciona «Añadir a pantalla de inicio». Si aparece «Abrir como app web», actívalo.</li>
+          <li>Pulsa Añadir.</li>
+        </ol>
+      </section>
+      <details class="install-platform install-desktop">
+        <summary>Ordenador</summary>
+        <ol>
+          <li>Abre la web en Chrome, Microsoft Edge o Safari.</li>
+          <li>Busca la opción de instalación en la barra de direcciones o el menú del navegador. En Safari para Mac, utiliza Archivo &gt; Añadir al Dock.</li>
+          <li>Confirma la instalación de OPE2026.</li>
+        </ol>
+      </details>
+      <p class="install-tip">Si has abierto el enlace desde WhatsApp u otra aplicación, ábrelo primero en Chrome para Android o Safari para iPhone.</p>
     </div>
     <form method="dialog">
       <button type="submit" class="install-dialog-close">Entendido</button>
@@ -451,65 +488,33 @@
       botonInstalar.hidden = appInstalada || modoApp.matches || navigator.standalone === true;
     }
 
+    const instalarAhora = document.getElementById('instalar-ahora');
+
     function mostrarInstruccionesInstalacion() {
-      const ua = navigator.userAgent;
-      const esIOS = /iPhone|iPad|iPod/i.test(ua) ||
-        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-      const esAndroid = /Android/i.test(ua);
-      let titulo, pasos;
-      if (esIOS) {
-        titulo = 'iPhone o iPad';
-        pasos = [
-          'Abre esta web en Safari.',
-          'Pulsa Compartir (el icono del cuadrado con una flecha hacia arriba).',
-          'Selecciona «Añadir a pantalla de inicio». Si aparece «Abrir como app web», actívalo.',
-          'Pulsa Añadir.'
-        ];
-      } else if (esAndroid) {
-        titulo = 'Android';
-        pasos = [
-          'Abre esta web en Chrome.',
-          'Pulsa el menú de los tres puntos.',
-          'Selecciona «Instalar aplicación» o «Añadir a pantalla de inicio».',
-          'Confirma para crear el icono.'
-        ];
-      } else {
-        titulo = 'Ordenador';
-        pasos = [
-          'Abre la web en Chrome o Microsoft Edge.',
-          'Busca la opción de instalación en la barra de direcciones o en el menú del navegador (Aplicaciones).',
-          'Selecciona Instalar OPE2026 y confirma. En Safari para Mac, utiliza Archivo > Añadir al Dock.'
-        ];
-      }
-      document.getElementById('plataforma-instalar').textContent = titulo;
-      const lista = document.getElementById('pasos-instalar');
-      lista.replaceChildren(...pasos.map(paso => {
-        const li = document.createElement('li');
-        li.textContent = paso;
-        return li;
-      }));
-      document.getElementById('ayuda-instalar').hidden = !(esIOS || esAndroid);
+      instalarAhora.hidden = !solicitudInstalacion;
       if (!dialogoInstalar.open) dialogoInstalar.showModal();
     }
 
     window.addEventListener('beforeinstallprompt', evento => {
       evento.preventDefault();
       solicitudInstalacion = evento;
+      instalarAhora.hidden = false;
     });
 
-    botonInstalar.addEventListener('click', async () => {
-      if (!solicitudInstalacion) {
-        mostrarInstruccionesInstalacion();
-        return;
-      }
+    botonInstalar.addEventListener('click', mostrarInstruccionesInstalacion);
+
+    instalarAhora.addEventListener('click', async () => {
+      if (!solicitudInstalacion) return;
       const solicitud = solicitudInstalacion;
       solicitudInstalacion = null;
+      instalarAhora.hidden = true;
       try {
         await solicitud.prompt();
         const respuesta = await solicitud.userChoice;
         if (respuesta.outcome === 'accepted') {
           appInstalada = true;
           actualizarBotonInstalar();
+          if (dialogoInstalar.open) dialogoInstalar.close();
         }
       } catch {
         mostrarInstruccionesInstalacion();
@@ -519,7 +524,9 @@
     window.addEventListener('appinstalled', () => {
       solicitudInstalacion = null;
       appInstalada = true;
+      instalarAhora.hidden = true;
       actualizarBotonInstalar();
+      if (dialogoInstalar.open) dialogoInstalar.close();
     });
     modoApp.addEventListener('change', actualizarBotonInstalar);
     actualizarBotonInstalar();
